@@ -241,7 +241,7 @@ function comboMult(combo) { return combo >= 5 ? 2 : combo >= 3 ? 1.5 : combo >= 
 function masteryCoeff(word) {
   const r = word ? state.words[word.en] : null;
   if (!r) return .75;
-  return r.status === 3 ? 1.5 : r.status === 2 ? 1.2 : r.status === 1 ? 1 : .75;
+  return r.status === 3 ? 1.2 : r.status === 2 ? 1.2 : r.status === 1 ? 1 : .75;
 }
 function teamAvgLevel() {
   if (!run || !run.team.length) return 1;
@@ -603,8 +603,19 @@ function intentFor(e) {
 function intentText(e) {
   if (!e) return '';
   const it = e.intent;
-  let raw = Math.round(e.atk * (it.mult || 1) * (e.enraged ? 1.3 : 1));
-  if (e.passive === 'mirror') raw += Math.round(run.combo * .7);
+  /* 意图伤害必须与结算公式（resolveEnemyTurn 的 697-703 行）完全一致，
+   * 否则玩家看到 13 实际挨 20。蓄力(enemyCharge)时意图类型是 charge 不显示伤害，
+   * 因此这里只对齐 mirror / enraged / enemyAtkDown / enemyAtkMult。 */
+  let mult = it.mult || 1;
+  /* 蓄力后的下一击结算会再 ×1.8，意图也必须算进去，否则显示 13 实际打 24 */
+  if (run && run.enemyCharge) mult *= 1.8;
+  let raw = e.atk * mult;
+  if (e.enraged) raw *= 1.3;
+  if (e.passive === 'mirror') raw *= 1 + (run ? run.combo : 0) * .06;
+  const down = (run && run.mods && run.mods.enemyAtkDown) || 0;
+  raw = Math.max(1, Math.round(raw - down));
+  const atkMult = (run && run.enemyAtkMult) || 1;
+  raw = Math.max(1, Math.round(raw * atkMult));
   if (it.type === 'attack') return '⚔️ 本回合攻击 ' + raw;
   if (it.type === 'heavy') return '💥 重击 ' + raw + '（高伤害）';
   if (it.type === 'drain') return '🩸 攻击 ' + raw + ' 并回复生命';
@@ -997,8 +1008,12 @@ function captureActiveRun() {
   try {
     const saved = JSON.parse(JSON.stringify(run));
     delete saved.chapter;
+    /* 精简快照：剔除大字段，resume 时重建，避免把 localStorage 塞满 */
+    delete saved.wordPool;
+    delete saved.baseWordPool;
+    if (Array.isArray(saved.log)) saved.log = saved.log.slice(0, 10);
     saved.savedAt = Date.now();
-    saved.version = 4;
+    saved.version = 5;
     m.activeRun = saved;
   } catch (e) {}
 }
@@ -1016,6 +1031,17 @@ function resumeActiveRun() {
     saved.resonance = Math.max(0, Math.min(RESONANCE_MAX, Number(saved.resonance) || 0));
     saved.resonanceUsed = !!saved.resonanceUsed;
     saved.enemySkip = !!saved.enemySkip;
+    /* 快照精简后重建 wordPool */
+    if (!Array.isArray(saved.wordPool) || !saved.wordPool.length) {
+      if (saved.mode === 'review' && Array.isArray(saved.baseWordPool) && saved.baseWordPool.length) {
+        saved.wordPool = shuffle(saved.baseWordPool.slice());
+      } else if (chapter) {
+        saved.wordPool = shuffle(chapter.lessons.flatMap(l => l.words));
+      } else {
+        saved.wordPool = shuffle(bankWords());
+      }
+    }
+    if (!Array.isArray(saved.log)) saved.log = [];
     run = saved;
     selectedChapter = saved.chapterId || null;
     selectedTier = saved.tier || 1;
@@ -1210,7 +1236,7 @@ function renderCamp() {
   else if (tab === 'quests') panel = renderQuestPanel(m);
   else if (tab === 'history') panel = renderHistoryPanel(m);
   else panel = `<p class="sub">星尘是永久货币。营地强化对所有远征生效；词灵等级来自远征中的活跃表现。</p>
-    <div class="camp-stats"><div><b>🌟 ${m.stardust}</b><span>星尘</span></div><div><b>${clearedChapters()}/18</b><span>通关章节</span></div><div><b>${m.runs}</b><span>远征次数</span></div></div>
+    <div class="camp-stats"><div><b>🌟 ${m.stardust}</b><span>星尘</span></div><div><b>${clearedChapters()}/${bankUnits().length}</b><span>通关章节</span></div><div><b>${m.runs}</b><span>远征次数</span></div></div>
     <h2>🏛️ 永久强化</h2><div class="upgrade-grid">${ups}</div>
     <h2>🐾 词灵养成</h2><div class="spirit-list">${spirits}</div>`;
   screenEl.innerHTML = hubTop('星火营地', 'bt-camp-back') +

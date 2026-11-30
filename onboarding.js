@@ -128,7 +128,7 @@
     } else if (role === 'worker' && goal === 'travel'){
       bank = 'base'; msg = '旅游够用就行';
     } else if (role === 'worker' && goal === 'casual'){
-      bank = 'gre'; msg = '装 X 用，先中考词';
+      bank = 'base'; msg = '随便玩玩，开心就好';
     }
     return { bank: bank, goal: goalOf(timeBank), msg: msg };
   }
@@ -193,10 +193,14 @@
   }
 
   function pickAnswer(k, v){
-    if (answers[k] !== undefined){
+    /* 调试：暴露内部状态 */
+    window.__onbDebug = { k, v, step, answers: {...answers}, hasProp: Object.prototype.hasOwnProperty.call(answers, k) };
+    if (Object.prototype.hasOwnProperty.call(answers, k)){
       answers[k] = v;
       step = Math.min(step + 1, QUESTIONS.length);
+      window.__onbDebug.afterStep = step;
       renderCard();
+      window.__onbDebug.rendered = true;
     }
   }
 

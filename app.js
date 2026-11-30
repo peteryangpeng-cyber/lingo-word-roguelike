@@ -480,7 +480,8 @@ let questions=[], qIndex=0, correctCount=0;
 let picked=null, typed='', tokenOrder=[], answered=false, feedback=null;
 let resultData=null, blitzTimer=null, blitzEnd=0, matchState=null;
 let reviewAll=false, wordCardEn=null;
-let filterUnit=0, wordQuery='', wordView='all', notice='';
+let filterUnit=0, wordQuery='', wordView='all', notice='', wordPage=1;
+const WORDS_PER_PAGE = 50;
 let newlyBadges=[], newlyTasks=[], modalText='', modalTitle='';
 let frozenReturnTab='mine';
 
@@ -593,7 +594,7 @@ function submitAnswer(){
     recordAnswer(w,ok,q.type==='blank'?'spell':q.type);
     logHistory(ok);
     if(ok)addXp(10);
-    if(modeId==='blitz'&&ok){state.blitzRight++;state.daily.tasks.test++;}
+    /* blitz 单题不计数，整局结束时在 finishRun 里统一结算 */
   }else if(q.type==='unscramble'&&ok)addXp(10);
   newlyTasks=settleTasks();newlyBadges=checkBadges();save();
   feedback={ok,text:correctText(q),reason:ok?'':reasonTag(q.type),
@@ -629,6 +630,7 @@ function finishRun(timeout){
     addCoins(10);
   }
   if(mode==='lesson')state.daily.tasks.test++;
+  if(modeId==='blitz')state.blitzRight++; /* 整局结束才 +1，不是每题 +1 */
   updateStreak();newlyTasks=settleTasks();newlyBadges=checkBadges();save();
   resultData={title,stars,bonus,coins,right:correctCount,done,ratio,newlyBadges:[...newlyBadges],newlyTasks:[...newlyTasks]};
   overlay='result';render();
@@ -745,14 +747,14 @@ function renderGames(){
       <div class="exp-hero-title">词灵远征 · 星火试炼</div>
       <p class="exp-hero-desc">18 章战役 · 6 只可养成词灵 · 25 件遗物组成 4 大流派 · 连续答对触发词律共鸣。答对是输出，答错会挨打；每一局都写回长期记忆。</p>
       <div class="exp-stat-row">
-        <div class="exp-stat"><b>${cleared}<small>/18</small></b><span>通关章节</span></div>
+        <div class="exp-stat"><b>${cleared}<small>/${bankUnits().length}</small></b><span>通关章节</span></div>
         <div class="exp-stat"><b>${meta.stardust}</b><span>星尘</span></div>
         <div class="exp-stat"><b>${meta.unlocked.length}<small>/6</small></b><span>词灵</span></div>
       </div>
       <div class="cta-row"><button class="cta" data-act="battle-start">进入远征</button>
         <button class="cta ghost" data-act="camp">星火营地</button>
         <button class="cta ghost" data-act="help">玩法说明</button></div>
-      <p class="exp-hero-note">遗物图鉴 ${codexCount}/25 · 章节点亮 ${cleared}/18</p>
+      <p class="exp-hero-note">遗物图鉴 ${codexCount}/25 · 章节点亮 ${cleared}/${bankUnits().length}</p>
     </div>
     <div class="card exp-endless">
       <div class="hero-row"><div class="hero-icon">🗼</div><div class="hero-text">
@@ -781,11 +783,15 @@ function renderWords(){
   const source=wordView==='wrong'?pool.filter(w=>state.wrongBook.includes(w.en)):pool;
   const words=source.filter(w=>(wordView==='wrong'||!filterUnit||shown[filterUnit-1].lessons.some(l=>l.words.some(x=>x.en===w.en)))
     &&(!wordQuery||w.en.includes(wordQuery.toLowerCase())||w.zh.includes(wordQuery)));
+  /* 分页：每页 50 词 */
+  const totalPages=Math.max(1,Math.ceil(words.length/WORDS_PER_PAGE));
+  if(wordPage>totalPages)wordPage=totalPages;
+  const pageWords=words.slice((wordPage-1)*WORDS_PER_PAGE,wordPage*WORDS_PER_PAGE);
   const chips=['<button class="chip '+(filterUnit===0?'on':'')+'" data-act="filter" data-i="0">全部</button>']
     .concat(shown.map((u,i)=>`<button class="chip ${filterUnit===i+1?'on':''}" data-act="filter" data-i="${i+1}">${u.title}</button>`));
   const SN=['未学习','学习中','基本掌握','熟练掌握'];
   const wrongCount=state.wrongBook.filter(en=>pool.some(w=>w.en===en)).length;
-  return `<h1>我的词库 📖</h1><p class="sub">当前词书：${bankMeta().name} · ${wordView==='wrong'?'错词本 '+wrongCount+' 词':'共 '+pool.length+' 词'} · 内置词库卡片（非 AI），可查释义、发音与掌握状态。</p>
+  return `<h1>我的词库 📖</h1><p class="sub">当前词书：${bankMeta().name} · ${wordView==='wrong'?'错词本 '+wrongCount+' 词':'共 '+pool.length+' 词'} · 第 ${wordPage}/${totalPages} 页（每页 ${WORDS_PER_PAGE}）</p>
     ${notice?`<div class="tip" style="color:var(--red-d)">${notice}</div>`:''}
     <div class="bankbar">${BANKS.map(b=>`<button class="bank-chip ${b.id===bank?'on':''}" data-act="bank" data-bank="${b.id}">
       <span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
@@ -796,11 +802,15 @@ function renderWords(){
     </div>
     ${wordView==='all'?`<div class="filters">${chips.join('')}</div>`:
       `<div class="cta-row"><button class="cta" data-act="review-wrong" ${wrongCount?'':'disabled'}>错词专项复习</button></div>`}
-    <div class="card">${words.length?words.map(w=>{const s=statusOf(w.en);
+    <div class="card">${pageWords.length?pageWords.map(w=>{const s=statusOf(w.en);
       return `<div class="word-item"><span class="w-emoji">${w.emoji}</span><div>
         <div class="w-en">${w.en}</div><div class="w-zh">${w.zh} · ${w.en}</div></div>
         <span class="w-status s${s}">${SN[s]}</span>
-        <button class="mini" data-act="wordcard" data-en="${w.en}">详情</button></div>`;}).join(''):'<p class="sub">没有匹配的单词</p>'}</div>`;
+        <button class="mini" data-act="wordcard" data-en="${w.en}">详情</button></div>`;}).join(''):'<p class="sub">没有匹配的单词</p>'}</div>
+    ${totalPages>1?`<div class="cta-row" style="margin-top:10px">
+      <button class="cta ghost" data-act="wordpage" data-p="${wordPage-1}" ${wordPage<=1?'disabled':''}>← 上一页</button>
+      <button class="cta ghost" data-act="wordpage" data-p="${wordPage+1}" ${wordPage>=totalPages?'disabled':''}>下一页 →</button>
+    </div>`:''}`;
 }
 function renderAchieve(){
   const lv=levelOf(state.xp),cur=LEVELS[Math.min(lv-1,LEVELS.length-1)],next=lv<LEVELS.length?LEVELS[lv]:cur+1200;
@@ -1094,7 +1104,7 @@ function handleClick(e){
   if(overlay&&['battle','expedition','chapter','team','camp'].includes(overlay)
     &&typeof handleBattleClick==='function'&&handleBattleClick(a,el))return;
   if(a==='tab'){stopBlitz();tab=el.dataset.tab;overlay=null;notice='';render();return;}
-  if(a==='bank'){if(BANKS.some(b=>b.id===el.dataset.bank)){bank=el.dataset.bank;filterUnit=0;wordQuery='';wordView='all';}
+  if(a==='bank'){if(BANKS.some(b=>b.id===el.dataset.bank)){bank=el.dataset.bank;filterUnit=0;wordQuery='';wordView='all';wordPage=1;}
     stopBlitz();overlay=null;notice='';render();return;}
   if(a==='close'){stopBlitz();if(run)run=null;overlay=null;render();return;}
   if(a==='close-modal'){overlay=null;modalText='';notice='';render();return;}
@@ -1104,8 +1114,9 @@ function handleClick(e){
   if(a==='review'){startReview(false);return;}
   if(a==='review-all'){startReview(true);return;}
   if(a==='review-wrong'){startWrongReview();return;}
-  if(a==='filter'){filterUnit=Number(el.dataset.i);render();return;}
-  if(a==='wordview'){wordView=el.dataset.v;notice='';render();return;}
+  if(a==='filter'){filterUnit=Number(el.dataset.i);wordPage=1;render();return;}
+  if(a==='wordview'){wordView=el.dataset.v;wordPage=1;notice='';render();return;}
+  if(a==='wordpage'){wordPage=Number(el.dataset.p);render();return;}
   if(a==='wordcard'){wordCardEn=el.dataset.en;overlay='wordcard';render();return;}
   if(a==='single'){startSingle(el.dataset.en);return;}
   if(a==='unwrong'){state.wrongBook=state.wrongBook.filter(en=>en!==el.dataset.en);save();render();return;}
@@ -1207,11 +1218,11 @@ document.addEventListener('keydown',e=>{
 window.__LINGO_TEST__={
   state:()=>JSON.parse(JSON.stringify(state)),
   setState:s=>{state=s;save();render();},
-  reset:()=>{stopBlitz();state=defaultState();save();tab='home';bank='base';filterUnit=0;wordQuery='';
+  reset:()=>{stopBlitz();state=defaultState();save();tab='home';bank='base';filterUnit=0;wordQuery='';wordPage=1;
     wordView='all';notice='';overlay=null;mode=null;render();},
   tab:()=>tab, overlay:()=>overlay, screen:()=>overlay||'tab:'+tab,
   bank:()=>bank, bankWords:()=>bankWords().map(w=>w.en), bankUnits:()=>bankUnits().map(u=>u.id),
-  setBank:b=>{if(BANKS.some(x=>x.id===b))bank=b;filterUnit=0;wordQuery='';wordView='all';render();},
+  setBank:b=>{if(BANKS.some(x=>x.id===b))bank=b;filterUnit=0;wordQuery='';wordView='all';wordPage=1;render();},
   wordView:()=>wordView, setWordView:v=>{wordView=v==='wrong'?'wrong':'all';notice='';render();},
   goTab:t=>{stopBlitz();tab=t;overlay=null;notice='';render();},
   questions:()=>questions.map(q=>({type:q.type,answer:q.answer,options:q.options||null,

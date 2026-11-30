@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'lingo-v1';
+const CACHE_NAME = 'lingo-v3';
 
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,9 @@ const CORE_ASSETS = [
   './battle.js',
   './data.js',
   './emoji.js',
+  './memes.js',
+  './bgm.js',
+  './onboarding.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png'
