@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'lingo-v9';
+const CACHE_NAME = 'lingo-v10';
 
 const CORE_ASSETS = [
   './',
@@ -22,11 +22,13 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
+  // 关键：立即 skipWaiting，绝不让预缓存卡住激活。
+  // 否则任一资源下载慢/失败 → SW 卡在 installing → 旧 SW 继续返回旧缓存。
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
-      .catch((err) => console.warn('[SW] pre-cache failed', err))
+      .then((cache) => Promise.all(CORE_ASSETS.map((u) => cache.add(u).catch(() => null))))
+      .catch(() => null)
   );
 });
 
