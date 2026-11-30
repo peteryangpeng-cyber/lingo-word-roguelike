@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="lingo-build" content="v5.3-20261130">
+<meta name="lingo-build" content="v5.4-20261130">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -772,18 +772,38 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
   <main id="screen"></main>
   <nav class="tabbar"><div class="tabbar-inner" id="tabbar"></div></nav>
 </div>
-<script src="emoji.js?v=20261130c"></script>
-<script src="data.js?v=20261130c"></script>
-<script src="memes.js?v=20261130c"></script>
-<script src="bgm.js?v=20261130c"></script>
-<script src="onboarding.js?v=20261130c"></script>
-<script src="app.js?v=20261130c"></script>
-<script src="battle.js?v=20261130c"></script>
+<script src="emoji.js?v=20261130d"></script>
+<script src="data.js?v=20261130d"></script>
+<script src="memes.js?v=20261130d"></script>
+<script src="bgm.js?v=20261130d"></script>
+<script src="onboarding.js?v=20261130d"></script>
+<script src="app.js?v=20261130d"></script>
+<script src="battle.js?v=20261130d"></script>
 <script>
 /* PWA Service Worker 注册（开发版：直接走 /sw.js；独立版由 _build_standalone_pwa.py 改写） */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW register failed', e));
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      // 主动检查更新（解决旧缓存长期不刷新的问题）
+      if (reg.update) reg.update();
+      let hadController = !!navigator.serviceWorker.controller;
+      let reloading = false;
+      reg.onupdatefound = () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.onstatechange = () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller && nw.postMessage) {
+            nw.postMessage({ type: 'SKIP_WAITING' });
+          }
+        };
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        if (!hadController) { hadController = true; return; } // 首次安装不刷新
+        reloading = true;
+        window.location.reload(); // 新版本接管后自动刷新一次
+      });
+    }).catch(e => console.warn('SW register failed', e));
   });
 }
 </script>
