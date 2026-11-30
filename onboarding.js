@@ -149,7 +149,7 @@
 .onb-bgm.off{color:#b6bcc0}
 .onb-bgm svg{display:block;pointer-events:none}
 @keyframes onbPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
-.onb-progress{display:flex;gap:6px;margin-bottom:18px}
+.onb-progress{display:flex;gap:6px;margin-bottom:18px;padding-right:40px}
 .onb-progress i{flex:1;height:6px;background:#e9ecee;border-radius:99px;overflow:hidden}
 .onb-progress i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#58cc02,#1cb0f6);
   border-radius:99px;transition:width .3s}
