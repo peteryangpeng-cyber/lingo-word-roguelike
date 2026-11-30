@@ -1177,24 +1177,27 @@ function handleClick(e){
 }
 screenEl.addEventListener('click',handleClick);
 tabbarEl.addEventListener('click',handleClick);
-/* ---------- 顶栏 BGM 开关 🎵 ---------- */
+/* ---------- 顶栏 BGM 开关（内联 SVG，不依赖 emoji 字体） ---------- */
 (function initBgmToggle(){
   const btn=document.getElementById('bgmToggle');
   if(!btn)return;
+  const SVG_ON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg>';
+  const SVG_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/><line x1="3.5" y1="20.5" x2="20.5" y2="3.5"/></svg>';
+  window.__LINGO_BGM_ICONS__={on:SVG_ON,off:SVG_OFF};
   function refresh(){
     const enabled=window.BGM&&window.BGM.isEnabled?window.BGM.isEnabled():true;
-    btn.textContent=enabled?'🎵':'🔇';
+    btn.innerHTML=enabled?SVG_ON:SVG_OFF;
+    btn.classList.toggle('off',!enabled);
     btn.title=enabled?'背景音乐：开（点击关闭）':'背景音乐：关（点击开启）';
+    btn.setAttribute('aria-label',enabled?'背景音乐：开':'背景音乐：关');
   }
   refresh();
+  window.__LINGO_BGM_REFRESH__=refresh;
   btn.addEventListener('click',ev=>{
     ev.preventDefault();ev.stopPropagation();
     if(window.BGM&&window.BGM.toggle)window.BGM.toggle();
     refresh();
   });
-  /* 切到战斗页时自动切到紧张小调 */
-  const origRender=window.__LINGO_RENDER_ORIG__;
-  void origRender;
 })();
 screenEl.addEventListener('input',e=>{
   if(e.target.dataset.act==='spell')typed=e.target.value;

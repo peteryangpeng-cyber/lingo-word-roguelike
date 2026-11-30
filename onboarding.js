@@ -139,8 +139,15 @@
   display:flex;align-items:center;justify-content:center;padding:20px;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   color:#2f3336;-webkit-tap-highlight-color:transparent}
-.onb-card{width:100%;max-width:420px;background:#fff;border-radius:22px;border:1px solid #e6e8ea;
+.onb-card{position:relative;width:100%;max-width:420px;background:#fff;border-radius:22px;border:1px solid #e6e8ea;
   box-shadow:0 12px 40px rgba(23,36,40,.12);padding:24px 20px 22px;animation:onbPop .35s ease-out}
+.onb-bgm{position:absolute;top:14px;right:14px;z-index:2;width:34px;height:34px;border-radius:50%;
+  border:1px solid #e2e6e8;background:#fff;color:#5b6b73;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 2px 8px rgba(23,36,40,.06);transition:transform .12s,color .12s;
+  -webkit-tap-highlight-color:transparent}
+.onb-bgm:active{transform:scale(.9)}
+.onb-bgm.off{color:#b6bcc0}
+.onb-bgm svg{display:block;pointer-events:none}
 @keyframes onbPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
 .onb-progress{display:flex;gap:6px;margin-bottom:18px}
 .onb-progress i{flex:1;height:6px;background:#e9ecee;border-radius:99px;overflow:hidden}
@@ -208,12 +215,33 @@
   window.__onbPick = pickAnswer;
   window.__onbFinish = function(){ finish(); };
 
+  /* ---------- 问卷页内的 BGM 开关（内联 SVG，不依赖 emoji 字体） ---------- */
+  const SVG_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg>';
+  const SVG_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/><line x1="3.5" y1="20.5" x2="20.5" y2="3.5"/></svg>';
+  function bgmOn(){
+    try{ return (window.BGM && window.BGM.isEnabled) ? window.BGM.isEnabled() : true; }catch(_){ return true; }
+  }
+  function bgmBtnHTML(){
+    const en = bgmOn();
+    return `<button class="onb-bgm${en ? '' : ' off'}" type="button" onclick="__onbBgm()" title="背景音乐：${en ? '开' : '关'}" aria-label="背景音乐开关">${en ? SVG_ON : SVG_OFF}</button>`;
+  }
+  window.__onbBgm = function(){
+    try{ if (window.BGM && window.BGM.toggle) window.BGM.toggle(); }catch(_){}
+    const en = bgmOn();
+    Array.prototype.forEach.call(document.querySelectorAll('.onb-bgm'), function(b){
+      b.innerHTML = en ? SVG_ON : SVG_OFF;
+      if (en) b.classList.remove('off'); else b.classList.add('off');
+      b.title = '背景音乐：' + (en ? '开' : '关');
+    });
+  };
+
   function renderCard(){
     if (!rootEl) return;
     if (step < QUESTIONS.length){
       const q = QUESTIONS[step];
       const pct = Math.round((step / QUESTIONS.length) * 100);
       rootEl.querySelector('.onb-card').innerHTML = `
+        ${bgmBtnHTML()}
         <div class="onb-progress"><i><b style="width:${pct}%"></b></i><i><b style="width:${pct}%"></b></i><i><b style="width:${pct}%"></b></i></div>
         <div class="onb-qidx">第 ${step+1} / ${QUESTIONS.length} 题</div>
         <div class="onb-ico">${q.icon}</div>
@@ -228,6 +256,7 @@
       const r = recommend(answers.role, answers.goal, answers.timeBank);
       const bankName = ({base:'基础词汇 🌱', gaokao:'高考核心 🎓', gre:'中考词汇 📝'})[r.bank] || r.bank;
       rootEl.querySelector('.onb-card').innerHTML = `
+        ${bgmBtnHTML()}
         <div class="onb-progress"><i><b style="width:100%"></b></i><i><b style="width:100%"></b></i><i><b style="width:100%"></b></i></div>
         <div class="onb-ico">🎉</div>
         <div class="onb-qidx">推荐结果</div>

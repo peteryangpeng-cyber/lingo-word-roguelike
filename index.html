@@ -73,6 +73,14 @@ button:disabled{cursor:not-allowed}
 .badge.coin{color:#b88900;border-color:#f5e3a8;background:linear-gradient(180deg,#fffdf3,#fff7df)}
 .badge.lv{color:var(--purple-d);border-color:#e9d5f8;background:linear-gradient(180deg,#fcf8ff,#f5ebff)}
 .badge.fire{color:var(--orange);border-color:#ffdcc0;background:linear-gradient(180deg,#fff9f4,#fff1e4)}
+.topbar .brand{min-width:0}
+/* 声音开关：用内联 SVG，不依赖 emoji 字体，窄屏永不被挤掉 */
+.bgm-btn{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;height:26px;padding:0;
+  border:1px solid var(--line);border-radius:99px;background:#fff;color:#5b6b73;cursor:pointer;
+  box-shadow:0 2px 6px rgba(23,36,40,.05);transition:transform .12s,color .12s;-webkit-tap-highlight-color:transparent}
+.bgm-btn:active{transform:scale(.92)}
+.bgm-btn svg{display:block;pointer-events:none}
+.bgm-btn.off{color:#b6bcc0}
 /* emoji 图形兜底：SVG 内联，尺寸继承 font-size；无彩色 emoji 字体的环境同样显示彩色图形 */
 img.emoji{display:inline-block;width:1em;height:1em;vertical-align:-.13em;
   object-fit:contain;flex:none;pointer-events:none;user-select:none}
@@ -366,7 +374,10 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
 }
 @media(max-width:360px){
   .brand small{display:none}
+  .brand{font-size:13px;letter-spacing:-.3px}
+  .topbar{gap:5px;padding:9px 9px}
   .badge{font-size:10px;padding:4px 6px}
+  .bgm-btn{width:28px;height:24px}
   .grid2{grid-template-columns:1fr}
   .bank-chip b{font-size:11px}
   .hero-text b{font-size:14px}
@@ -755,7 +766,7 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
     <div class="badge coin" id="bCoin">💰0</div>
     <div class="badge lv" id="bLv">Lv.1</div>
     <div class="badge fire" id="bStreak">🔥0</div>
-    <button id="bgmToggle" class="badge" style="border:none;background:none;cursor:pointer;font-size:16px;padding:2px 4px;line-height:1" title="切换背景音乐">🎵</button>
+    <button id="bgmToggle" class="badge bgm-btn" type="button" title="切换背景音乐" aria-label="背景音乐开关"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/></svg></button>
   </div>
   <main id="screen"></main>
   <nav class="tabbar"><div class="tabbar-inner" id="tabbar"></div></nav>
