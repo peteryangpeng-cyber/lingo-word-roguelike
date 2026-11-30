@@ -658,6 +658,9 @@ function finishMatch(){
 /* ---------- 渲染：主屏 ---------- */
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
+/* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
+const APP_BUILD='v5.2 · 2026-11-30';
+try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
 function renderTop(){
@@ -873,7 +876,8 @@ function renderMine(){
       <div class="cta-row" style="margin-top:8px">
       <button class="cta ghost" data-act="toggle-sound">${state.sound?'🔊 音效已开':'🔇 音效已关'}</button>
       <button class="cta ghost" data-act="wipe">重置全部</button></div>
-      <p class="sub" style="margin:10px 0 0">进度保存在本机浏览器；可用进度码跨设备迁移，无账号、无云端。</p></div>`;
+      <p class="sub" style="margin:10px 0 0">进度保存在本机浏览器；可用进度码跨设备迁移，无账号、无云端。</p>
+      <p class="sub" style="margin:8px 0 0;text-align:center;opacity:.65;font-size:11px">${APP_BUILD}</p></div>`;
 }
 
 /* ---------- 渲染：覆盖层 ---------- */
