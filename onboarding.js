@@ -192,6 +192,14 @@
     rootEl = null;
   }
 
+  function pickAnswer(k, v){
+    if (answers[k] !== undefined){
+      answers[k] = v;
+      step = Math.min(step + 1, QUESTIONS.length);
+      renderCard();
+    }
+  }
+
   function renderCard(){
     if (!rootEl) return;
     if (step < QUESTIONS.length){
@@ -204,10 +212,22 @@
         <div class="onb-title">${q.title}</div>
         <div class="onb-opts${q.options.length >= 4 ? ' onb-opts-grid' : ''}">
           ${q.options.map((o,i)=>`
-            <button class="onb-opt" data-step="${step}" data-key="${q.key}" data-val="${o.v}" data-i="${i}">
+            <button class="onb-opt" type="button" data-step="${step}" data-key="${q.key}" data-val="${o.v}" data-i="${i}">
               <b>${o.label}</b><small>${o.sub}</small>
             </button>`).join('')}
         </div>`;
+      /* 渲染完后直接给每个按钮绑事件（不用委托，最稳） */
+      const btns = rootEl.querySelectorAll('.onb-opt');
+      for (let i = 0; i < btns.length; i++){
+        const btn = btns[i];
+        const k = btn.dataset.key, v = btn.dataset.val;
+        const handler = function(ev){
+          if (ev) ev.preventDefault && ev.preventDefault();
+          pickAnswer(k, v);
+        };
+        btn.onclick = handler;
+        btn.ontouchstart = handler; /* 老 WebView 兼容 */
+      }
     } else {
       const r = recommend(answers.role, answers.goal, answers.timeBank);
       const bankName = ({base:'基础词汇 🌱', gaokao:'高考核心 🎓', gre:'中考词汇 📝'})[r.bank] || r.bank;
@@ -220,35 +240,23 @@
           <div class="onb-bank">推荐词库：${bankName}</div>
           <div class="onb-goal">${r.goal}<small>今日目标题数</small></div>
           <div class="onb-msg">${r.msg}</div>
-          <button class="onb-cta" data-act="onb-start">开始学习 🚀</button>
+          <button class="onb-cta" type="button" data-act="onb-start">开始学习 🚀</button>
         </div>`;
-    }
-  }
-
-  function handleClick(e){
-    const t = e.target && e.closest ? e.target.closest('[data-key],[data-act]') : null;
-    if (!t) return;
-    if (t.dataset && t.dataset.act === 'onb-start'){ finish(); return; }
-    if (t.dataset && t.dataset.key){
-      const k = t.dataset.key, v = t.dataset.val;
-      if (answers[k] !== undefined){
-        answers[k] = v;
-        step = Math.min(step + 1, QUESTIONS.length);
-        renderCard();
+      const cta = rootEl.querySelector('.onb-cta');
+      if (cta){
+        const handler = function(ev){
+          if (ev) ev.preventDefault && ev.preventDefault();
+          finish();
+        };
+        cta.onclick = handler;
+        cta.ontouchstart = handler;
       }
     }
   }
 
-  /* Android WebView 里 button 的 click 有时被吞，
-   * 用 pointerdown 兜底。用时间戳防重复（pointerdown 后 500ms 内忽略 click）。 */
-  let lastTriggerAt = 0;
-  function handlePointer(e){
-    handleClick(e);
-    lastTriggerAt = Date.now();
-  }
-  function handleClickGuard(e){
-    if (Date.now() - lastTriggerAt < 500) return;
-    handleClick(e);
+  function handleClick(e){
+    /* 保留给外部调试用；实际按钮已用 onclick/ontouchstart 直绑 */
+    return;
   }
 
   function finish(){
@@ -285,8 +293,7 @@
     rootEl = document.createElement('div');
     rootEl.className = 'onb-root';
     rootEl.innerHTML = '<div class="onb-card"></div>';
-    rootEl.addEventListener('click', handleClickGuard);
-    rootEl.addEventListener('pointerdown', handlePointer);
+    rootEl.addEventListener('click', function(){ /* 已用按钮直绑，这里空着防误触 */ });
     document.body.appendChild(rootEl);
     step = 0;
     answers.role = null; answers.goal = null; answers.timeBank = null;
