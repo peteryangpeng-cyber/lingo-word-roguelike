@@ -147,6 +147,7 @@ const QUESTS = [
    ========================================================================== */
 let run = null;
 let lastBattleReport = null;   /* 远征报告：结算时自动生成 */
+let lastBattleEgg = null;      /* 词灵蛋：本回合掉落提示 */
 let selectedChapter = null;
 let selectedTier = 1;
 let pending = null;
@@ -732,6 +733,12 @@ function submitBattleAnswer(forced) {
   if (!run || run.phase !== 'fight' || run.answered) return;
   const q = run.question; if (!q) return;
   const ok = typeof forced === 'boolean' ? forced : checkAnswer(q);
+  /* 词灵蛋：与学习关卡共用收集线，答对必掉，连对 3 题起可能闪光 */
+  lastBattleEgg = null;
+  if (typeof window.LingoPets === 'object') {
+    if (run.stats.answered === 0) window.LingoPets.clearSession();
+    lastBattleEgg = window.LingoPets.drop(ok, run.combo, 'battle');
+  }
   run.answered = true; run.stats.answered++;
   run.resonanceMsg = '';
   const res = { ok, dmg: 0, taken: 0, text: '', enemyText: '', killed: false,
@@ -1353,7 +1360,8 @@ function renderFight() {
     const why = !r.ok && r.correct ? `<div class="bt-why" style="font-size:11px;color:var(--muted);margin-top:4px">${
       '正确答案：' + esc(r.correct) + ' · 错因：' + esc(r.reason) +
       (r.example ? '<br>例句：' + esc(r.example.en) + ' ' + esc(r.example.zh) : '')}</div>` : '';
-    footer = `<div class="bt-result ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? '✓ 命中' : '✗ 受创'}</b><span>${esc(r.text)}</span>${why}${r.enemyText ? `<small>${esc(r.enemyText)}</small>` : ''}</div><button class="primary ${r.ok ? '' : 'bad'}" data-act="bt-next">继续</button>`;
+    const eggTip = (r.ok && lastBattleEgg) ? `<span class="egg-drop">🥚 ${lastBattleEgg.shiny ? '✨ 闪光蛋！' : '词灵蛋 +1'}</span>` : '';
+    footer = `<div class="bt-result ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? '✓ 命中' : '✗ 受创'}</b><span>${esc(r.text)}</span>${why}${r.enemyText ? `<small>${esc(r.enemyText)}</small>` : ''}</div>${eggTip}<button class="primary ${r.ok ? '' : 'bad'}" data-act="bt-next">继续</button>`;
   } else footer = `<button class="primary" data-act="bt-check">检查</button>`;
   screenEl.innerHTML = `<div class="overlay battle-overlay"><div class="overlay-top">
     <button class="back" data-act="bt-quit">← 撤退</button>
@@ -1434,7 +1442,9 @@ function renderRunResult() {
       ${stars ? `<div class="big-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}
       <div class="stat-grid"><div class="stat"><b>${r.correct}/${r.answered}</b><span>答对</span></div><div class="stat"><b>${r.answered ? Math.round(r.correct / r.answered * 100) : 0}%</b><span>正确率</span></div><div class="stat"><b>${r.endless ? r.floor : r.layers}</b><span>层数</span></div></div>
       ${r.firstClear ? `<div class="tip" style="color:var(--green-d);font-weight:800">🏁 新章节已解锁！回到章节选择继续推进。</div>` : ''}
-      <div class="reward-row">${rewards.join('')}</div><div class="tip" style="text-align:left"><b>词灵成长</b><br>${spiritText}</div>
+      <div class="reward-row">${rewards.join('')}</div>
+      ${(typeof window.LingoPets === 'object' && window.LingoPets.session() > 0) ? `<div class="egg-haul"><div class="egg-haul-txt"><b>🥚 本局收获 ${window.LingoPets.session()} 枚词灵蛋</b><small>去小窝孵出新的词灵伙伴</small></div><button class="cta gold" data-act="pet-nest">去孵化 →</button></div>` : ''}
+      <div class="tip" style="text-align:left"><b>词灵成长</b><br>${spiritText}</div>
       <div class="tip" style="text-align:left"><b>遗物流派</b><br>${schoolText}</div>
       <div class="tip" style="text-align:left"><b>学习回报</b><br>本局造成 ${r.damage} 伤害、承受 ${r.taken} 伤害，释放 ${r.resonances || 0} 次词律共鸣；答过的词已写回间隔记忆系统，错词进入错词本。</div>
       ${lastBattleReport?`<div class="cta-row" style="margin-top:12px">

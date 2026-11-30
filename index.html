@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="lingo-build" content="v6.0-20261130">
+<meta name="lingo-build" content="v7.0-20261130">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -723,6 +723,93 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
   .history-row{grid-template-columns:1fr 28px 64px;gap:3px}
   .history-when,.history-stars{display:none}
 }
+/* ===== 词灵小窝：可爱收集线（蛋 → 孵化 → 装扮） ===== */
+.nest-card{display:flex;align-items:center;gap:11px;padding:11px 13px;cursor:pointer;
+  background:linear-gradient(120deg,#fff6fa,#f3f7ff);border:1px solid #ffdcea;
+  box-shadow:0 3px 14px rgba(255,143,200,.10);transition:transform .12s}
+.nest-card:active{transform:scale(.985)}
+.nest-avatar{width:50px;height:50px;flex:none;border-radius:16px;display:grid;place-items:center;
+  font-size:31px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}
+.nest-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nest-info b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nest-info small{font-size:11px;color:var(--muted)}
+.nest-arrow{font-size:24px;color:#ff9fbe;font-weight:900}
+.egg-drop{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;color:#a560e8;
+  background:#f6ecff;border-radius:99px;padding:2px 8px;animation:pop .35s}
+.egg-haul{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;
+  border-radius:14px;background:linear-gradient(120deg,#fff6dc,#ffeaf2);border:1px dashed #ffc800}
+.egg-haul-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.egg-haul-txt b{font-size:13px}
+.egg-haul-txt small{font-size:11px;color:#a1793a}
+.egg-haul .cta{flex:none;min-width:96px;padding:9px 12px;font-size:12px}
+.pet-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.pet-tab{flex:1;min-width:96px;border:1px solid var(--line-2);background:#fff;border-radius:12px;
+  padding:9px 6px;font-size:12px;font-weight:800;color:var(--muted)}
+.pet-tab.on{background:linear-gradient(180deg,#ffb3d1,#ff8fc8);color:#fff;border-color:#ff8fc8;
+  box-shadow:0 3px 0 #e570ad}
+.pet-grid,.egg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.pet-card,.egg-card{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;
+  padding:9px 5px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  box-shadow:var(--sh-1);transition:transform .12s}
+.pet-card:active,.egg-card:active{transform:scale(.95)}
+.pet-card.sel{border-color:#ff8fc8;background:#fff7fb}
+.pet-art{width:66px;height:66px;border-radius:20px;border:3px solid #fff;display:grid;place-items:center;
+  font-size:40px;position:relative;line-height:1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.05)}
+.pet-art span{position:absolute;top:-8px;right:-6px;font-size:19px}
+.pet-card b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pet-card small{font-size:10px}
+.partner-flag{position:absolute;top:5px;left:5px;background:#ffc800;color:#6b4b00;border-radius:99px;
+  font-size:9px;font-weight:900;padding:1px 6px;font-style:normal}
+.pet-detail{margin-top:12px;background:linear-gradient(160deg,#fffafc,#fff)}
+.pet-detail-head{display:flex;gap:12px;align-items:center}
+.pet-detail-art{width:78px;height:78px;flex:none;border-radius:22px;border:3px solid #fff;
+  display:grid;place-items:center;font-size:26px;position:relative;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.05)}
+.pet-detail-art::before{content:'';position:absolute;inset:0;display:grid;place-items:center;font-size:44px}
+.skin-label{font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 7px}
+.skin-row{display:flex;gap:6px;flex-wrap:wrap}
+.skin-chip{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;min-width:56px;
+  display:flex;flex-direction:column;align-items:center;gap:1px}
+.skin-chip span{font-size:19px;line-height:1.2}
+.skin-chip small{font-size:10px;color:var(--muted)}
+.skin-chip.on{border-color:#ff8fc8;background:#fff2f8}
+.skin-chip.on small{color:#d45596;font-weight:800}
+.egg-card{min-height:106px;justify-content:center}
+.egg-emoji{font-size:43px;line-height:1.1;animation:eggWobble 2.2s ease-in-out infinite}
+.egg-card.shiny{background:linear-gradient(150deg,#fffbe8,#f6ecff);border-color:#e3c4ff}
+.egg-card.shiny .egg-emoji{filter:drop-shadow(0 0 8px #ffd83d)}
+.egg-card b{font-size:12px}
+.egg-card small{font-size:10px;color:var(--muted)}
+@keyframes eggWobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.empty-pet{text-align:center;padding:26px 14px}
+.empty-ico{font-size:62px;animation:eggWobble 2.4s ease-in-out infinite}
+.empty-pet h2{margin:8px 0 4px}
+.hatch-box{text-align:center;padding:20px 14px}
+.hatch-egg{font-size:82px;line-height:1.2;animation:eggWobble .9s ease-in-out infinite}
+.hatch-egg.shiny{filter:drop-shadow(0 0 15px #ffd83d)}
+.hatch-box .spell-input{margin:8px 0 2px}
+.hatch-show{text-align:center;padding:14px 8px 20px;position:relative}
+.hatch-rays{position:absolute;top:-4px;left:0;right:0;font-size:74px;opacity:.25;
+  animation:spinSlow 8s linear infinite;pointer-events:none}
+.hatch-avatar{width:132px;height:132px;margin:6px auto 10px;border:5px solid #fff;border-radius:34px;
+  display:grid;place-items:center;font-size:70px;position:relative;
+  box-shadow:0 10px 30px rgba(165,96,232,.18);animation:pop .55s}
+.hatch-name{font-size:25px;font-weight:900;margin-top:2px}
+.hatch-rarity{font-size:13px;font-weight:900;margin-top:2px}
+.hatch-show .sub{margin:8px 0 14px}
+.hatch-show .cta{max-width:220px;margin:0 auto}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.pet-codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.codex-pet{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.codex-pet.locked{opacity:.62}
+.codex-ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:32px}
+.codex-pet b{font-size:11px}
+.codex-pet small{font-size:9px}
+@media(max-width:360px){
+  .pet-grid,.egg-grid,.pet-codex{grid-template-columns:repeat(2,1fr)}
+  .pet-tab{min-width:0;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -765,14 +852,15 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
   <main id="screen"></main>
   <nav class="tabbar"><div class="tabbar-inner" id="tabbar"></div></nav>
 </div>
-<script src="emoji.js?v=20261130g"></script>
-<script src="data.js?v=20261130g"></script>
-<script src="memes.js?v=20261130g"></script>
-<script src="bgm.js?v=20261130g"></script>
-<script src="onboarding.js?v=20261130g"></script>
-<script src="report.js?v=20261130g"></script>
-<script src="app.js?v=20261130g"></script>
-<script src="battle.js?v=20261130g"></script>
+<script src="emoji.js?v=20261130h"></script>
+<script src="data.js?v=20261130h"></script>
+<script src="memes.js?v=20261130h"></script>
+<script src="bgm.js?v=20261130h"></script>
+<script src="onboarding.js?v=20261130h"></script>
+<script src="report.js?v=20261130h"></script>
+<script src="pets.js?v=20261130h"></script>
+<script src="app.js?v=20261130h"></script>
+<script src="battle.js?v=20261130h"></script>
 <script>
 /* PWA Service Worker 注册（开发版：直接走 /sw.js；独立版由 _build_standalone_pwa.py 改写） */
 if ('serviceWorker' in navigator) {

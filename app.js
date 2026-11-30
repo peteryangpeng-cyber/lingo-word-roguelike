@@ -480,13 +480,16 @@ let questions=[], qIndex=0, correctCount=0;
 let picked=null, typed='', tokenOrder=[], answered=false, feedback=null;
 let resultData=null, blitzTimer=null, blitzEnd=0, matchState=null;
 let answerLog=[], lastReport=null;   /* 学习报告：本轮答题明细 + 自动生成的报告 */
+let lastEggDrop=null;                /* 词灵蛋：上一题掉落提示，翻页后清除 */
 let reviewAll=false, wordCardEn=null;
 let filterUnit=0, wordQuery='', wordView='all', notice='', wordPage=1;
 const WORDS_PER_PAGE = 50;
 let newlyBadges=[], newlyTasks=[], modalText='', modalTitle='';
 let frozenReturnTab='mine';
+/* 词灵小窝界面状态 */
+let petTab='pets', petSel=null, petHatching=null, petJustHatched=null, petRenaming=null;
 
-function resetAnswer(){picked=null;typed='';tokenOrder=[];answered=false;feedback=null;}
+function resetAnswer(){picked=null;typed='';tokenOrder=[];answered=false;feedback=null;lastEggDrop=null;}
 function stopBlitz(){if(blitzTimer!==null){clearInterval(blitzTimer);blitzTimer=null;}}
 function startLesson(id){
   const l=findLesson(id);if(!l||!isUnlocked(l.ui,l.li))return;
@@ -590,6 +593,12 @@ function submitAnswer(){
   else ok=picked===q.answer;
   answered=true;if(ok)correctCount++;
   sfx(ok?'ok':'bad');
+  /* 词灵蛋：答对必掉 1 枚；连对 3 题起有概率掉闪光蛋。第一题先清空上轮未结算计数 */
+  lastEggDrop=null;
+  if(typeof window.LingoPets==='object'){
+    if(qIndex===0)window.LingoPets.clearSession();
+    lastEggDrop=window.LingoPets.drop(ok,correctCount,mode||'study');
+  }
   /* 记录本轮答题明细，供学习报告使用 */
   const _w=wordFromQ(q), _given=q.type==='spell'||q.type==='blank'?typed:
     q.type==='unscramble'?tokenOrder.map(i=>q.scrambled[i]).join(' '):String(picked==null?'':picked);
@@ -694,7 +703,7 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v6.0 · 2026-11-30';
+const APP_BUILD='v7.0 · 2026-11-30';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
@@ -747,7 +756,17 @@ function renderHome(){
           <span class="n-star">${un?(st?'★'.repeat(st)+'☆'.repeat(3-st):'未开始'):'未解锁'}</span></button>`;
       }).join('')}</div></section>`;}).join('');
   const mapToggle=shown.length>1?`<div style="margin-top:10px;text-align:center"><button class="cta ghost" data-act="map-toggle">${homeMapExpanded?'收起关卡 ▲':'展开全部 '+shown.length+' 关 ▼'}</button></div>`:'';
+  const nestCard=(function(){
+    if(typeof window.LingoPets!=='object')return '';
+    const P=window.LingoPets,pet=P.partner(),t=pet?P.typeOf(pet.type):null;
+    return `<div class="card nest-card" data-act="pet-nest" role="button" tabindex="0">
+      <div class="nest-avatar" style="background:${t?t.bg:'#fff0f5'}">${t?t.icon:'🥚'}</div>
+      <div class="nest-info"><b>${pet?esc(pet.name):'你的词灵小窝'}</b>
+        <small>🥚 ${P.eggCount()} 枚蛋 · ${P.petCount()} 只词灵 · 点我去看看</small></div>
+      <span class="nest-arrow">›</span></div>`;
+  })();
   return `<h1>今天也要加油 🦉</h1><p class="sub">记住单词的关键不是刷量，而是按时复习。先清掉到期的词吧。</p>
+    ${nestCard}
     ${notice?`<div class="tip" style="color:var(--red-d)">${notice}</div>`:''}
     <div class="bankbar">${BANKS.map(b=>`<button class="bank-chip ${b.id===bank?'on':''}" data-act="bank" data-bank="${b.id}">
       <span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
@@ -901,6 +920,16 @@ function renderMine(){
     <div class="cta-row" style="margin-top:10px"><button class="cta ghost" data-act="camp-codex">打开图鉴</button>
       <button class="cta ghost" data-act="camp-quests">星火委托</button>
       <button class="cta ghost" data-act="camp-history">远征战绩</button></div></div>
+    ${(()=>{
+      if(typeof window.LingoPets!=='object')return '';
+      const P=window.LingoPets,p=P.partner(),t=p?P.typeOf(p.type):null;
+      const got=Object.keys(P.codex()).length;
+      return `<div class="card"><h2>🥚 词灵小窝</h2>
+        <div class="hero-row"><div class="hero-icon" style="background:${t?t.bg:'#fff0f5'}">${t?t.icon:'🐣'}</div>
+          <div class="hero-text"><b>${p?esc(p.name):'还没有词灵伙伴'}</b>
+          <p>已收集 ${P.petCount()} 只 · 图鉴 ${got}/${P.types.length} · 待孵化 ${P.eggCount()} 枚蛋。答对题目就会掉蛋！</p></div></div>
+        <div class="cta-row" style="margin-top:10px"><button class="cta gold" data-act="pet-nest">进入小窝</button></div></div>`;
+    })()}
     <div class="card"><h2>近 7 日答对</h2><div class="chart">${days.map(d=>`<div class="col">
       <i style="height:${d.v/max*72}px"></i><small>${d.label}</small></div>`).join('')}</div></div>
     <div class="card"><h2>错词本</h2><p class="sub">${state.wrongBook.length?state.wrongBook.slice(0,20).map(en=>{
@@ -985,8 +1014,9 @@ function renderQuiz(){
       if(wrongInARow>=2){const m=window.pickMeme('loseStreak',0.35);if(m)fbHead='<b>'+esc(m)+'</b>';}
     }
   }
+  const eggTip=(feedback&&feedback.ok&&lastEggDrop)?`<span class="egg-drop">🥚 ${lastEggDrop.shiny?'✨ 闪光蛋！':'词灵蛋 +1'}</span>`:'';
   const fb=feedback?`<div class="feedback ${feedback.ok?'ok':'bad'}">${fbHead||('<b>'+(feedback.ok?'✓ 太棒了！':'✗ 再想想')+'</b>')}${
-    feedback.ok?'答对！+10 XP 已计入':'正确答案：'+feedback.text}${fbWhy}</div>`:'';
+    feedback.ok?'答对！+10 XP 已计入':'正确答案：'+feedback.text}${eggTip}${fbWhy}</div>`:'';
   const timer=modeId==='blitz'?`<div class="timer" style="height:8px;background:#eee;border-radius:99px;overflow:hidden;margin-bottom:8px">
     <i style="display:block;height:100%;width:100%;background:var(--gold)"></i></div>
     <small id="timerText" style="font-size:11px;color:var(--muted)">60s</small>`:'';
@@ -1012,6 +1042,7 @@ function renderMatch(){
 }
 function renderResult(){
   const r=resultData;
+  const eggN=(typeof window.LingoPets==='object')?window.LingoPets.session():0;
   const rewards=[`<span class="reward">+${r.right*10+r.bonus} XP</span>`];
   if(r.coins)rewards.push(`<span class="reward">+${r.coins} 💰</span>`);
   r.newlyTasks.forEach(t=>rewards.push(`<span class="reward">任务达成 ${t.name}</span>`));
@@ -1025,6 +1056,9 @@ function renderResult(){
         <div class="stat"><b>${Math.round(r.ratio*100)}%</b><span>正确率</span></div>
         <div class="stat"><b>${state.streak.count}</b><span>连胜天</span></div></div>
       <div class="reward-row">${rewards.join('')}</div>
+      ${eggN?`<div class="egg-haul"><div class="egg-haul-txt"><b>🥚 本轮收获 ${eggN} 枚词灵蛋</b>
+        <small>快去小窝，孵出你的专属词灵</small></div>
+        <button class="cta gold" data-act="pet-nest">去孵化 →</button></div>`:''}
       ${freezeUsedNotice?`<div class="tip" style="color:var(--purple)">${freezeUsedNotice}</div>`:''}
       ${lastReport?`<div class="cta-row" style="margin-top:12px">
         <button class="cta" data-act="report-preview">📄 查看报告</button>
@@ -1062,6 +1096,96 @@ function renderWordCard(){
         ${state.wrongBook.includes(w.en)?`<button class="cta ghost" data-act="unwrong" data-en="${w.en}">移出错词本</button>`:''}</div>
       <div class="tip">内置词库卡片（非 AI）：无音标/词性字段，例句仅从现有课程句子匹配；不调用外部模型。</div>
     </div></div></div>`;
+}
+function renderPets(){
+  if(typeof window.LingoPets!=='object'){overlay=null;render();return;}
+  const P=window.LingoPets;
+  const eggs=P.eggs(),pets=P.pets(),codex=P.codex();
+  const tabs=[['pets','🐾 我的词灵 '+pets.length],['eggs','🥚 词灵蛋 '+eggs.length],
+    ['codex','📖 图鉴 '+Object.keys(codex).length+'/'+P.types.length]];
+  const tabHtml=tabs.map(t=>`<button class="pet-tab ${petTab===t[0]?'on':''}" data-act="pet-tab" data-t="${t[0]}">${t[1]}</button>`).join('');
+  let body='';
+
+  if(petJustHatched){
+    const t=P.typeOf(petJustHatched.type),rar=P.rarity[t.rarity],sk=P.skinOf(petJustHatched.skin);
+    body=`<div class="hatch-show"><div class="hatch-rays">✨</div>
+      <div class="hatch-avatar" style="background:${t.bg};border-color:${sk.ring}">${t.icon}</div>
+      <h2>孵化成功！</h2><div class="hatch-name">${esc(petJustHatched.name)}</div>
+      <div class="hatch-rarity" style="color:${rar.color}">${rar.stars} ${rar.name}${petJustHatched.shiny?' · ✨闪光':''}</div>
+      <p class="sub">${t.trait}。它已经住进你的小窝啦！</p>
+      <button class="cta gold" data-act="pet-hatch-done">收下啦 🎉</button></div>`;
+  }else if(petHatching){
+    const egg=eggs.filter(e=>e.id===petHatching)[0];
+    if(!egg){petHatching=null;render();return;}
+    body=`<div class="card hatch-box"><div class="hatch-egg ${egg.shiny?'shiny':''}">🥚</div>
+      <h2>${egg.shiny?'✨ 闪光蛋要破壳了！':'蛋蛋要破壳了！'}</h2>
+      <p class="sub">${egg.shiny?'这只一定是稀有或史诗词灵！':'给它取个名字，从此就是你的伙伴。'}</p>
+      <input class="spell-input" id="petNameInput" data-act="pet-name" maxlength="8"
+        placeholder="取个名字（最多 8 个字）" value="${esc(modalText||'')}">
+      <div class="cta-row"><button class="cta gold" data-act="pet-hatch-confirm">✨ 破壳！</button>
+        <button class="cta ghost" data-act="pet-hatch-cancel">再等等</button></div></div>`;
+  }else if(petTab==='pets'){
+    if(!pets.length){
+      body=`<div class="card empty-pet"><div class="empty-ico">🐣</div><h2>小窝还是空的</h2>
+        <p class="sub">去学习或玩游戏，每答对一道题就会掉一枚词灵蛋。攒够了来这里孵化！</p>
+        <button class="cta gold" data-act="pet-back">去答题赚蛋 🥚</button></div>`;
+    }else{
+      body=`<div class="pet-grid">${pets.map(p=>{
+        const t=P.typeOf(p.type),sk=P.skinOf(p.skin),rar=P.rarity[t.rarity];
+        return `<button class="pet-card ${petSel===p.id?'sel':''}" data-act="pet-select" data-id="${p.id}">
+          <div class="pet-art" style="background:${t.bg};border-color:${sk.ring}"><span>${sk.deco}</span>${t.icon}</div>
+          <b>${esc(p.name)}</b><small style="color:${rar.color}">${rar.stars} ${t.name}</small>
+          ${P.partner()&&P.partner().id===p.id?'<i class="partner-flag">搭档</i>':''}</button>`;
+      }).join('')}</div>`;
+      const sel=petSel?P.find(petSel):null;
+      if(sel){
+        const t=P.typeOf(sel.type),sk=P.skinOf(sel.skin),rar=P.rarity[t.rarity];
+        const isPartner=!!(P.partner()&&P.partner().id===sel.id);
+        body+=`<div class="card pet-detail"><div class="pet-detail-head">
+          <div class="pet-detail-art" style="background:${t.bg};border-color:${sk.ring}">${sk.deco}${t.icon}</div>
+          <div style="flex:1;min-width:0"><h2 style="margin:0">${esc(sel.name)}
+            <button class="mini" data-act="pet-rename" data-id="${sel.id}">改名</button></h2>
+            <p class="sub" style="margin:2px 0">${t.name} · <span style="color:${rar.color}">${rar.stars} ${rar.name}</span>${sel.shiny?' ✨闪光':''}</p>
+            <p class="sub" style="margin:0">${t.trait}</p></div></div>
+          ${petRenaming===sel.id?`<div class="cta-row"><input class="spell-input" id="petRenameInput" data-act="pet-rename-input"
+              maxlength="8" placeholder="新名字" value="${esc(sel.name)}">
+            <button class="cta" data-act="pet-rename-confirm">确定</button></div>`:''}
+          <div class="skin-label">🎀 换个装扮</div>
+          <div class="skin-row">${P.skins.map(s=>`<button class="skin-chip ${sel.skin===s.id?'on':''}"
+            data-act="pet-skin" data-id="${sel.id}" data-s="${s.id}" title="${s.name}">
+            <span>${s.deco||'⚪'}</span><small>${s.name}</small></button>`).join('')}</div>
+          <button class="cta ${isPartner?'ghost':'blue'}" data-act="pet-partner" data-id="${sel.id}" style="margin-top:12px">
+            ${isPartner?'✓ 已经是搭档':'⭐ 设为我的搭档'}</button></div>`;
+      }else{
+        body+=`<div class="tip" style="margin-top:10px">点上面的词灵，可以给它改名、换装扮、设为搭档。</div>`;
+      }
+    }
+  }else if(petTab==='eggs'){
+    if(!eggs.length){
+      body=`<div class="card empty-pet"><div class="empty-ico">🥚</div><h2>还没有蛋</h2>
+        <p class="sub">每答对一道题就掉一枚蛋，连对 3 题还有机会掉闪光蛋。快去玩一关吧！</p>
+        <button class="cta gold" data-act="pet-back">去答题赚蛋 🥚</button></div>`;
+    }else{
+      body=`<p class="sub">点一枚蛋开始孵化。普通蛋也可能孵出稀有词灵哦！</p>
+        <div class="egg-grid">${eggs.map(e=>`<button class="egg-card ${e.shiny?'shiny':''}" data-act="pet-hatch" data-id="${e.id}">
+          <div class="egg-emoji">${e.shiny?'✨🥚':'🥚'}</div>
+          <b>${e.shiny?'闪光蛋':'词灵蛋'}</b><small>${e.shiny?'必出稀有以上':'点我孵化'}</small></button>`).join('')}</div>`;
+    }
+  }else{
+    body=`<p class="sub">已经养出的词灵会点亮图鉴，集齐 12 只就是词灵大师！</p>
+      <div class="pet-codex">${P.types.map(t=>{
+        const n=codex[t.id]||0,got=n>0,rar=P.rarity[t.rarity];
+        return `<div class="codex-pet ${got?'got':'locked'}">
+          <div class="codex-ico" style="background:${got?t.bg:'#eef0f2'}">${got?t.icon:'❔'}</div>
+          <b>${got?t.name:'？？？'}</b><small style="color:${got?rar.color:'#aaa'}">${rar.stars} ${rar.name}</small>
+          <small>${got?'已收集 '+n+' 只':'未解锁'}</small></div>`;
+      }).join('')}</div>`;
+  }
+
+  screenEl.innerHTML=`<div class="overlay"><div class="overlay-top">
+    <button class="back" data-act="pet-back" style="border:none;background:none;font-weight:800;color:var(--muted);padding:8px 0;min-height:44px">← 返回</button>
+    <b style="font-size:13px">🥚 词灵小窝</b></div>
+    <div class="overlay-body"><div class="pet-tabs">${tabHtml}</div>${body}</div></div>`;
 }
 function renderImportModal(){
   const isPaste=overlay==='paste-code';
@@ -1130,6 +1254,7 @@ function render(){
   if(overlay==='result'){renderResult();return;}
   if(overlay==='wordcard'){renderWordCard();return;}
   if(overlay==='help'){renderHelp();return;}
+  if(overlay==='pets'){renderPets();return;}
   if(overlay==='battle'){renderBattle();return;}
   if(overlay==='expedition'||overlay==='chapter'||overlay==='team'||overlay==='camp'){renderBattleHub();return;}
   if(overlay==='import'||overlay==='paste-code'){renderImportModal();return;}
@@ -1146,6 +1271,35 @@ function handleClick(e){
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;
   if(a==='map-toggle'){homeMapExpanded=!homeMapExpanded;render();return;}
+  /* 词灵小窝 */
+  if(a==='pet-nest'||a==='pet-back'){
+    if(a==='pet-nest'){overlay='pets';petTab='pets';petHatching=null;petJustHatched=null;petRenaming=null;}
+    else{overlay=null;petHatching=null;petJustHatched=null;petRenaming=null;}
+    render();return;
+  }
+  if(a==='pet-tab'){petTab=el.dataset.t;petHatching=null;petJustHatched=null;petRenaming=null;render();return;}
+  if(a==='pet-select'){petSel=el.dataset.id;petRenaming=null;render();return;}
+  if(a==='pet-hatch'&&typeof window.LingoPets==='object'){
+    petHatching=el.dataset.id;modalText='';render();return;
+  }
+  if(a==='pet-hatch-cancel'){petHatching=null;modalText='';render();return;}
+  if(a==='pet-hatch-confirm'&&typeof window.LingoPets==='object'&&petHatching){
+    const born=window.LingoPets.hatch(petHatching,modalText);
+    petHatching=null;modalText='';
+    if(born){petJustHatched=born;petSel=born.id;sfx('win');}
+    render();return;
+  }
+  if(a==='pet-hatch-done'){petJustHatched=null;petTab='pets';render();return;}
+  if(a==='pet-skin'&&typeof window.LingoPets==='object'){
+    window.LingoPets.setSkin(el.dataset.id,el.dataset.s);render();return;
+  }
+  if(a==='pet-partner'&&typeof window.LingoPets==='object'){
+    window.LingoPets.setPartner(el.dataset.id);notice='已设为搭档，首页能看到它啦！';render();return;
+  }
+  if(a==='pet-rename'){petRenaming=el.dataset.id;render();return;}
+  if(a==='pet-rename-confirm'&&typeof window.LingoPets==='object'&&petRenaming){
+    window.LingoPets.rename(petRenaming,modalText);petRenaming=null;modalText='';render();return;
+  }
   const savedRp=el.dataset.id&&typeof window.LingoReport==='object'?window.LingoReport.get(el.dataset.id):null;
   const activeReport=savedRp||lastReport||(typeof window.__currentBattleReport==='function'?window.__currentBattleReport():null);
   if(a==='report-preview'&&activeReport&&typeof window.LingoReport==='object'){
@@ -1288,6 +1442,7 @@ tabbarEl.addEventListener('click',handleClick);
 screenEl.addEventListener('input',e=>{
   if(e.target.dataset.act==='spell')typed=e.target.value;
   if(e.target.dataset.act==='code')modalText=e.target.value;
+  if(e.target.dataset.act==='pet-name'||e.target.dataset.act==='pet-rename-input')modalText=e.target.value;
   if(e.target.dataset.act==='bt-spell'&&typeof handleBattleInput==='function')handleBattleInput(e);
   if(e.target.dataset.act==='search'){wordQuery=e.target.value;render();
     const inp=document.getElementById('wordSearch');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
