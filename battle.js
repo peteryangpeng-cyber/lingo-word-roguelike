@@ -146,6 +146,7 @@ const QUESTS = [
    2. 状态
    ========================================================================== */
 let run = null;
+let lastBattleReport = null;   /* 远征报告：结算时自动生成 */
 let selectedChapter = null;
 let selectedTier = 1;
 let pending = null;
@@ -797,6 +798,12 @@ function submitBattleAnswer(forced) {
   if (!Array.isArray(run.log)) run.log = []; // 旧存档缺 log 兜底
   run.log.unshift(battleLogLine(q, ok, res));
   run.log = run.log.slice(0, 3); // 仅保留最近 3 条，最新在前
+  /* 完整答题明细（供远征报告使用，不受 3 条 log 限制） */
+  if (!Array.isArray(run.answerLog)) run.answerLog = [];
+  const _given = q.type === 'spell' || q.type === 'blank' ? run.typed
+    : q.type === 'unscramble' ? (Array.isArray(run.tokenOrder) ? run.tokenOrder.map(i => q.scrambled[i]).join(' ') : '')
+    : String(run.picked == null ? '' : run.picked);
+  run.answerLog.push({ word: q.word || null, label: q.word ? null : (q.zh || '战斗题'), type: q.type, given: _given, ok, answer: q.answer });
   run.lastResult = res; save(); render();
 }
 function battleNext() {
@@ -998,6 +1005,24 @@ function endRun(won) {
   m.history = m.history.slice(0, 20);
   run.phase = 'result';
   m.activeRun = null;
+  /* 自动生成远征报告 */
+  try {
+    if (typeof window.LingoReport === 'object' && window.LingoReport.captureBattle) {
+      const rr = run.result;
+      let theme = '词灵远征', modeName = '章节远征', short = '远征';
+      if (run.endless) { theme = '无尽词塔'; modeName = '无尽词塔'; short = '词塔'; }
+      else if (run.mode === 'review') { theme = '记忆回廊'; modeName = '复习远征'; short = '回廊'; }
+      else if (run.chapter) { theme = run.chapter.title; modeName = '章节远征 · 第 ' + (run.tier || 1) + ' 难度'; short = run.chapter.title; }
+      lastBattleReport = window.LingoReport.captureBattle({
+        theme: theme, shortTitle: short, modeName: modeName,
+        won: won, stars: stars, dust: rr.dust, xp: xp, coins: rr.coins,
+        correct: rr.correct, total: rr.answered, answers: run.answerLog || [],
+        layers: rr.layers, floor: rr.floor, damage: rr.damage, taken: rr.taken,
+        maxCombo: run.maxCombo || 0,
+        mastery: (typeof realMastery === 'function') ? realMastery() : null
+      });
+    }
+  } catch (e) { console.warn('远征报告生成失败', e); lastBattleReport = null; }
   save(); render();
 }
 
@@ -1412,6 +1437,10 @@ function renderRunResult() {
       <div class="reward-row">${rewards.join('')}</div><div class="tip" style="text-align:left"><b>词灵成长</b><br>${spiritText}</div>
       <div class="tip" style="text-align:left"><b>遗物流派</b><br>${schoolText}</div>
       <div class="tip" style="text-align:left"><b>学习回报</b><br>本局造成 ${r.damage} 伤害、承受 ${r.taken} 伤害，释放 ${r.resonances || 0} 次词律共鸣；答过的词已写回间隔记忆系统，错词进入错词本。</div>
+      ${lastBattleReport?`<div class="cta-row" style="margin-top:12px">
+        <button class="cta" data-act="report-preview">📄 查看报告</button>
+        <button class="cta ghost" data-act="report-download">⬇️ 下载 PDF</button>
+        <button class="cta ghost" data-act="report-save">💾 保存</button></div>`:''}
       <div class="cta-row"><button class="cta" data-act="bt-again">再来一次</button><button class="cta ghost" data-act="bt-return">${r.review || r.endless ? '返回游戏中心' : '返回章节'}</button></div>
       <p class="note">星尘可用于永久强化：游戏 → 星火营地。真实掌握率 ${realMastery()}%（${masteredCount()}/${learnedCount()} 词）。</p></div></div></div>`;
 }
@@ -1529,6 +1558,7 @@ document.addEventListener('keydown', e => {
 /* ==========================================================================
    12. 测试接口
    ========================================================================== */
+window.__currentBattleReport = function(){ return lastBattleReport; };
 window.__BATTLE_TEST__ = {
   version: '5.0', openExpedition, openChapter, openTeam, openCamp, openEndless, openReviewTeam,
   startChapter: (cid, tier, team) => startRun(cid, tier || chapterMaxTier(cid), team),

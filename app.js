@@ -479,6 +479,7 @@ let mode=null, modeId=null;    // lesson | game | review | daily | match
 let questions=[], qIndex=0, correctCount=0;
 let picked=null, typed='', tokenOrder=[], answered=false, feedback=null;
 let resultData=null, blitzTimer=null, blitzEnd=0, matchState=null;
+let answerLog=[], lastReport=null;   /* 学习报告：本轮答题明细 + 自动生成的报告 */
 let reviewAll=false, wordCardEn=null;
 let filterUnit=0, wordQuery='', wordView='all', notice='', wordPage=1;
 const WORDS_PER_PAGE = 50;
@@ -489,7 +490,7 @@ function resetAnswer(){picked=null;typed='';tokenOrder=[];answered=false;feedbac
 function stopBlitz(){if(blitzTimer!==null){clearInterval(blitzTimer);blitzTimer=null;}}
 function startLesson(id){
   const l=findLesson(id);if(!l||!isUnlocked(l.ui,l.li))return;
-  mode='lesson';modeId=id;questions=lessonQuestions(l);qIndex=0;correctCount=0;resetAnswer();
+  mode='lesson';modeId=id;questions=lessonQuestions(l);qIndex=0;correctCount=0;answerLog=[];lastReport=null;resetAnswer();
   overlay='quiz';render();
 }
 function isUnlocked(ui,li){
@@ -508,7 +509,7 @@ function startGame(id){
   else if(id==='blitz')questions=pool.map(w=>wordQuestion('choice-zh',w));
   else if(id==='image')questions=pool.slice(0,10).map(w=>wordQuestion('image',w));
   else questions=mixedQuestions(10);
-  qIndex=0;correctCount=0;resetAnswer();overlay='quiz';render();
+  qIndex=0;correctCount=0;answerLog=[];lastReport=null;resetAnswer();overlay='quiz';render();
   if(id==='blitz'){blitzEnd=Date.now()+60000;blitzTimer=setInterval(()=>{
     const left=Math.max(0,blitzEnd-Date.now());
     const bar=document.querySelector('.timer i');if(bar)bar.style.width=(left/60000*100)+'%';
@@ -529,26 +530,26 @@ function startReview(all){
   ws.sort((a,b)=>reviewPriority(b.en)-reviewPriority(a.en)); // 最薄弱/逾期最久的先复习
   questions=ws.slice(0,10).map((w,i)=>i%3===0?wordQuestion('spell',w):
     i%3===1?wordQuestion('choice-zh',w):wordQuestion('listen',w));
-  mode='review';modeId='review';qIndex=0;correctCount=0;resetAnswer();overlay='quiz';render();
+  mode='review';modeId='review';qIndex=0;correctCount=0;answerLog=[];lastReport=null;resetAnswer();overlay='quiz';render();
 }
 function startWrongReview(){
   notice='';
   const ws=bankWords().filter(w=>state.wrongBook.includes(w.en));
   if(!ws.length){notice='当前词书没有错词，继续保持！';wordView='wrong';tab='words';render();return;}
   questions=ws.slice(0,10).map((w,i)=>i%2===0?wordQuestion('choice-zh',w):wordQuestion('spell',w));
-  mode='wrong';modeId='wrong';qIndex=0;correctCount=0;resetAnswer();overlay='quiz';render();
+  mode='wrong';modeId='wrong';qIndex=0;correctCount=0;answerLog=[];lastReport=null;resetAnswer();overlay='quiz';render();
 }
 function startSingle(en){
   const w=wordOf(en);if(!w)return;
   const types=['choice-zh','spell','listen'];
   questions=[wordQuestion(types[Math.floor(Math.random()*types.length)],w)];
   mode='single';modeId='single';wordCardEn=en;
-  qIndex=0;correctCount=0;resetAnswer();overlay='quiz';render();
+  qIndex=0;correctCount=0;answerLog=[];lastReport=null;resetAnswer();overlay='quiz';render();
 }
 function startDaily(){
   ensureDaily();if(state.daily.chest)return;
   questions=mixedQuestions(10, makeRng(dailySeed())); // 同日同词书题目完全一致
-  mode='daily';modeId='daily';qIndex=0;correctCount=0;resetAnswer();overlay='quiz';render();
+  mode='daily';modeId='daily';qIndex=0;correctCount=0;answerLog=[];lastReport=null;resetAnswer();overlay='quiz';render();
 }
 /* ---------- 错因与例句反馈（复用词库数据，不接 AI/网络） ---------- */
 /* 7 类题型 → 5 类固定错因标签，互斥且全覆盖 */
@@ -589,7 +590,12 @@ function submitAnswer(){
   else ok=picked===q.answer;
   answered=true;if(ok)correctCount++;
   sfx(ok?'ok':'bad');
-  const w=wordFromQ(q);
+  /* 记录本轮答题明细，供学习报告使用 */
+  const _w=wordFromQ(q), _given=q.type==='spell'||q.type==='blank'?typed:
+    q.type==='unscramble'?tokenOrder.map(i=>q.scrambled[i]).join(' '):String(picked==null?'':picked);
+  answerLog.push({word:_w||null,label:_w?null:(q.zh||q.sentence||'题目'),type:q.type,
+    given:_given,ok:ok,answer:q.answer});
+  const w=_w;
   if(w){
     recordAnswer(w,ok,q.type==='blank'?'spell':q.type);
     logHistory(ok);
@@ -604,6 +610,30 @@ function nextQuestion(){
   if(!answered||overlay!=='quiz')return;
   if(qIndex<questions.length-1){qIndex++;resetAnswer();render();}
   else finishRun(false);
+}
+/* 依据本轮结果生成学习报告（两类完成场景共用入口） */
+function buildStudyReport(kind){
+  if(typeof window.LingoReport!=='object'||!window.LingoReport.captureStudy)return null;
+  let theme='词汇练习',category='课程学习',short='练习';
+  if(kind==='lesson'){
+    const l=findLesson(modeId);
+    theme=l?((COURSE[l.ui]&&COURSE[l.ui].title||'单元')+' · '+l.title):'课程学习';
+    short=l?l.title:'关卡';category='课程学习';
+  }else if(kind==='match'){theme='单词配对';short='配对';category='游戏';}
+  else if(modeId==='daily'){theme='每日挑战';short='每日挑战';category='每日任务';}
+  else if(modeId==='review'||modeId==='wrong'){theme=modeId==='wrong'?'错词复习':'记忆复习';short=theme;category='复习';}
+  else{
+    const g=GAMES.find(x=>x.id===modeId);theme=g?g.name:'单词游戏';short=theme;category='游戏';
+  }
+  const bk=BANKS.find(b=>b.id===bank);
+  const r=resultData||{};
+  return window.LingoReport.captureStudy({
+    theme:theme,shortTitle:short,category:category,bankName:bk?bk.name:'基础词库',
+    answers:answerLog,correct:r.right!=null?r.right:correctCount,
+    total:r.done!=null?r.done:(questions.length||answerLog.length),
+    stars:r.stars||0,xp:r.right*10+(r.bonus||0),coins:r.coins||0,
+    level:state.level,mastery:realMastery(),streak:state.streak.count
+  });
 }
 function finishRun(timeout){
   stopBlitz();sfx('win');freezeUsedNotice='';
@@ -633,6 +663,7 @@ function finishRun(timeout){
   if(modeId==='blitz')state.blitzRight++; /* 整局结束才 +1，不是每题 +1 */
   updateStreak();newlyTasks=settleTasks();newlyBadges=checkBadges();save();
   resultData={title,stars,bonus,coins,right:correctCount,done,ratio,newlyBadges:[...newlyBadges],newlyTasks:[...newlyTasks]};
+  try{lastReport=buildStudyReport(mode==='lesson'?'lesson':'study');}catch(e){console.warn('报告生成失败',e);lastReport=null;}
   overlay='result';render();
 }
 function pairClick(side,val){
@@ -641,8 +672,10 @@ function pairClick(side,val){
     if(!m.sel)return;
     const target=m.pairs.find(w=>w.zh===val);
     if(target&&m.sel===target.en){m.done++;m.matched[val]=1;recordAnswer(target,true,'match');logHistory(true);addXp(10);
+      answerLog.push({word:target,type:'match',given:m.sel,ok:true,answer:target.en});
       m.sel=null;settleTasks();save();render();if(m.done===m.pairs.length)finishMatch();}
-    else{const w=m.pairs.find(x=>x.en===m.sel);if(w){recordAnswer(w,false,'match');logHistory(false);}
+    else{const w=m.pairs.find(x=>x.en===m.sel);if(w){recordAnswer(w,false,'match');logHistory(false);
+      answerLog.push({word:w,type:'match',given:m.sel,ok:false,answer:w.en});}
       m.sel=null;render();}
   }else m.sel=val;
   render();
@@ -652,6 +685,8 @@ function finishMatch(){
   addCoins(10);updateStreak();newlyBadges=checkBadges();save();
   resultData={title:'配对完成！',stars:3,bonus:0,coins:10,right:matchState.done,done:matchState.done,ratio:1,
     newlyBadges:[...newlyBadges],newlyTasks:[]};
+  /* 配对题的明细在 pairClick 里已逐个写入 answerLog */
+  try{lastReport=buildStudyReport('match');}catch(e){console.warn('报告生成失败',e);lastReport=null;}
   overlay='result';render();
 }
 
@@ -659,7 +694,7 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v5.6 · 2026-11-30';
+const APP_BUILD='v6.0 · 2026-11-30';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
@@ -874,6 +909,19 @@ function renderMine(){
       <div class="hero-text"><b>连胜冻结卡 × ${state.freezeCards}</b>
       <p>漏学一天可自动补回连胜，每张 50💰。当前连胜 ${state.streak.count} 天。</p></div></div>
       <div class="cta-row"><button class="cta ghost" data-act="buy-freeze">购买冻结卡（50💰）</button></div></div>
+    ${(()=>{
+      if(typeof window.LingoReport!=='object')return '';
+      const rp=window.LingoReport.list();
+      return `<div class="card"><h2>📄 学习报告 <span style="font-size:12px;color:var(--muted);font-weight:600">已保存 ${rp.length} 份</span></h2>
+        ${rp.length?rp.slice(0,8).map(r=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
+          <span style="flex:1;min-width:0"><b style="font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.title||'报告')}</b>
+          <small style="color:var(--muted)">${window.LingoReport.fmtTime(r.ts)} · 正确率 ${Math.round((r.score&&r.score.ratio)||0)}%</small></span>
+          <button class="mini" data-act="report-open" data-id="${r.id}">查看</button>
+          <button class="mini" data-act="report-download" data-id="${r.id}" title="下载 PDF">⬇️</button>
+          <button class="mini" data-act="report-del" data-id="${r.id}" title="删除">✕</button></div>`).join(''):
+          '<p class="sub" style="margin:4px 0">完成学习或游戏后，点结算页的「保存」即可在此回看，随时下载 PDF。</p>'}
+        </div>`;
+    })()}
     <div class="card"><h2>数据管理</h2>
       ${notice?`<div class="tip" style="color:var(--red-d);margin-bottom:8px">${notice}</div>`:''}
       <div class="cta-row">
@@ -978,6 +1026,10 @@ function renderResult(){
         <div class="stat"><b>${state.streak.count}</b><span>连胜天</span></div></div>
       <div class="reward-row">${rewards.join('')}</div>
       ${freezeUsedNotice?`<div class="tip" style="color:var(--purple)">${freezeUsedNotice}</div>`:''}
+      ${lastReport?`<div class="cta-row" style="margin-top:12px">
+        <button class="cta" data-act="report-preview">📄 查看报告</button>
+        <button class="cta ghost" data-act="report-download">⬇️ 下载 PDF</button>
+        <button class="cta ghost" data-act="report-save">💾 保存</button></div>`:''}
       <button class="primary" data-act="close">继续冒险</button>
       ${mode==='single'?`<div class="cta-row"><button class="cta ghost" data-act="single" data-en="${wordCardEn}">再练一次</button></div>`:''}
       <div class="note">真实掌握率 ${realMastery()}%（${masteredCount()}/${learnedCount()} 词）· 到期复习 ${dueWords().length} 词</div>
@@ -1094,6 +1146,25 @@ function handleClick(e){
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;
   if(a==='map-toggle'){homeMapExpanded=!homeMapExpanded;render();return;}
+  const savedRp=el.dataset.id&&typeof window.LingoReport==='object'?window.LingoReport.get(el.dataset.id):null;
+  const activeReport=savedRp||lastReport||(typeof window.__currentBattleReport==='function'?window.__currentBattleReport():null);
+  if(a==='report-preview'&&activeReport&&typeof window.LingoReport==='object'){
+    window.LingoReport.preview(activeReport);return;
+  }
+  if(a==='report-download'&&activeReport&&typeof window.LingoReport==='object'){
+    const name=window.LingoReport.download(activeReport);
+    notice='已生成 PDF：'+name;render();return;
+  }
+  if(a==='report-save'&&activeReport&&typeof window.LingoReport==='object'){
+    notice=window.LingoReport.save(activeReport)?'报告已保存，可在「我的 → 学习报告」回看。':'保存失败：本机存储空间不足。';
+    render();return;
+  }
+  if(a==='report-open'&&typeof window.LingoReport==='object'){
+    const rp=window.LingoReport.get(el.dataset.id);if(rp)window.LingoReport.preview(rp);return;
+  }
+  if(a==='report-del'&&typeof window.LingoReport==='object'){
+    if(confirm('删除这份报告？')){window.LingoReport.remove(el.dataset.id);render();}return;
+  }
   if(a==='help'){if(state.meta)state.meta.helpSeen=true;overlay='help';save();render();return;}
   if(a==='help-back'){overlay=null;tab='games';render();return;}
   if(a==='battle-start'&&typeof openExpedition==='function'){openExpedition();return;}
@@ -1261,7 +1332,8 @@ window.__LINGO_TEST__={
   sfxLog:()=>sfxLog.slice(),sfx,
   modalText:()=>modalText,
   notice:()=>notice,
-  setQuestions:qs=>{questions=qs;qIndex=0;correctCount=0;resetAnswer();mode='single';modeId='single';overlay='quiz';render();},
+  lastReport:()=>lastReport,
+  setQuestions:qs=>{questions=qs;qIndex=0;correctCount=0;answerLog=[];lastReport=null;resetAnswer();mode='single';modeId='single';overlay='quiz';render();},
   timerRunning:()=>blitzTimer!==null,
   removeWrong:en=>{state.wrongBook=state.wrongBook.filter(x=>x!==en);save();render();},
   isUnlocked,dueWords,statusOf,learnedCount,masteredCount,realMastery,levelOf,recordAnswer,
