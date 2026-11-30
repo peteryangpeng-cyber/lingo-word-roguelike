@@ -659,7 +659,7 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v5.2 · 2026-11-30';
+const APP_BUILD='v5.3 · 2026-11-30';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
@@ -678,6 +678,8 @@ function renderTabs(){
   tabbarEl.innerHTML=TABS.map(t=>`<button class="tab ${t.id===tab?'on':''}" data-act="tab" data-tab="${t.id}">
     <span class="t-ico">${t.ico}</span><span class="t-name">${t.name}</span></button>`).join('');
 }
+/* 首页学习地图默认只展开「当前可学」的单元；不持久化，刷新后自动回到当前进度 */
+let homeMapExpanded=false;
 function renderHome(){
   const due=dueWords();
   const hm=state.meta||defaultMeta();
@@ -690,8 +692,14 @@ function renderHome(){
       <span class="bar"><i style="width:${v/t.goal*100}%"></i></span>
       <small>${v}/${t.goal} · +${t.reward}💰</small></div>`;}).join('');
   const shown=bankUnits();
-  const units=shown.map((u,ui)=>{
-    const unlocked=ui===0||shown[ui-1].lessons.every(l=>!!state.completed[l.id]);
+  /* 只铺开当前可学的那一关，其余收进「展开全部」，避免几十个单元把首页拉得过长 */
+  const unlockedAt=i=>i===0||shown[i-1].lessons.every(l=>!!state.completed[l.id]);
+  let activeIdx=shown.findIndex((u,i)=>unlockedAt(i)&&u.lessons.some(l=>!state.completed[l.id]));
+  if(activeIdx<0)activeIdx=0;
+  const visibleIdx=homeMapExpanded?shown.map((_,i)=>i):[activeIdx];
+  const units=visibleIdx.map(ui=>{
+    const u=shown[ui];
+    const unlocked=unlockedAt(ui);
     const gidx=COURSE.indexOf(u);
     return `<section class="card unit ${unlocked?'':'locked'}">
       <div class="unit-head"><span class="unit-icon">${u.icon}</span><div><h2>${u.title}</h2>
@@ -703,6 +711,7 @@ function renderHome(){
           <span class="n-ico">${un?(st?'⭐':'📖'):'🔒'}</span><span class="n-name">${l.title}</span>
           <span class="n-star">${un?(st?'★'.repeat(st)+'☆'.repeat(3-st):'未开始'):'未解锁'}</span></button>`;
       }).join('')}</div></section>`;}).join('');
+  const mapToggle=shown.length>1?`<div style="margin-top:10px;text-align:center"><button class="cta ghost" data-act="map-toggle">${homeMapExpanded?'收起关卡 ▲':'展开全部 '+shown.length+' 关 ▼'}</button></div>`:'';
   return `<h1>今天也要加油 🦉</h1><p class="sub">记住单词的关键不是刷量，而是按时复习。先清掉到期的词吧。</p>
     ${notice?`<div class="tip" style="color:var(--red-d)">${notice}</div>`:''}
     <div class="bankbar">${BANKS.map(b=>`<button class="bank-chip ${b.id===bank?'on':''}" data-act="bank" data-bank="${b.id}">
@@ -713,7 +722,7 @@ function renderHome(){
       <div class="cta-row"><button class="cta" data-act="review" ${due.length?'':'disabled'}>开始复习</button>
       <button class="cta ghost" data-act="review-all">提前复习</button></div></div>
     <div class="card"><h2>📋 每日任务</h2><div class="task-list">${tasks}</div></div>
-    <h2 style="margin-top:18px">🗺️ 学习地图</h2>${units}`;
+    <h2 style="margin-top:18px">🗺️ 学习地图${homeMapExpanded?'':' · 当前一关'}</h2>${units}${mapToggle}`;
 }
 function renderGames(){
   const cards=GAMES.map(g=>`<button class="game-card" data-act="game" data-id="${g.id}">
@@ -1084,6 +1093,7 @@ function render(){
 function handleClick(e){
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;
+  if(a==='map-toggle'){homeMapExpanded=!homeMapExpanded;render();return;}
   if(a==='help'){if(state.meta)state.meta.helpSeen=true;overlay='help';save();render();return;}
   if(a==='help-back'){overlay=null;tab='games';render();return;}
   if(a==='battle-start'&&typeof openExpedition==='function'){openExpedition();return;}
