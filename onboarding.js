@@ -200,6 +200,10 @@
     }
   }
 
+  /* 暴露给内联 onclick 用（WebView 老兼容方案） */
+  window.__onbPick = pickAnswer;
+  window.__onbFinish = function(){ finish(); };
+
   function renderCard(){
     if (!rootEl) return;
     if (step < QUESTIONS.length){
@@ -212,22 +216,10 @@
         <div class="onb-title">${q.title}</div>
         <div class="onb-opts${q.options.length >= 4 ? ' onb-opts-grid' : ''}">
           ${q.options.map((o,i)=>`
-            <button class="onb-opt" type="button" data-step="${step}" data-key="${q.key}" data-val="${o.v}" data-i="${i}">
+            <button class="onb-opt" type="button" onclick="__onbPick('${q.key}','${o.v}')">
               <b>${o.label}</b><small>${o.sub}</small>
             </button>`).join('')}
         </div>`;
-      /* 渲染完后直接给每个按钮绑事件（不用委托，最稳） */
-      const btns = rootEl.querySelectorAll('.onb-opt');
-      for (let i = 0; i < btns.length; i++){
-        const btn = btns[i];
-        const k = btn.dataset.key, v = btn.dataset.val;
-        const handler = function(ev){
-          if (ev) ev.preventDefault && ev.preventDefault();
-          pickAnswer(k, v);
-        };
-        btn.onclick = handler;
-        btn.ontouchstart = handler; /* 老 WebView 兼容 */
-      }
     } else {
       const r = recommend(answers.role, answers.goal, answers.timeBank);
       const bankName = ({base:'基础词汇 🌱', gaokao:'高考核心 🎓', gre:'中考词汇 📝'})[r.bank] || r.bank;
@@ -240,17 +232,8 @@
           <div class="onb-bank">推荐词库：${bankName}</div>
           <div class="onb-goal">${r.goal}<small>今日目标题数</small></div>
           <div class="onb-msg">${r.msg}</div>
-          <button class="onb-cta" type="button" data-act="onb-start">开始学习 🚀</button>
+          <button class="onb-cta" type="button" onclick="__onbFinish()">开始学习 🚀</button>
         </div>`;
-      const cta = rootEl.querySelector('.onb-cta');
-      if (cta){
-        const handler = function(ev){
-          if (ev) ev.preventDefault && ev.preventDefault();
-          finish();
-        };
-        cta.onclick = handler;
-        cta.ontouchstart = handler;
-      }
     }
   }
 
@@ -293,7 +276,7 @@
     rootEl = document.createElement('div');
     rootEl.className = 'onb-root';
     rootEl.innerHTML = '<div class="onb-card"></div>';
-    rootEl.addEventListener('click', function(){ /* 已用按钮直绑，这里空着防误触 */ });
+    /* 按钮用内联 onclick，不需要 rootEl 事件绑定 */
     document.body.appendChild(rootEl);
     step = 0;
     answers.role = null; answers.goal = null; answers.timeBank = null;
