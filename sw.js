@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'lingo-v10';
+const CACHE_NAME = 'lingo-v11';
 
 const CORE_ASSETS = [
   './',
@@ -22,14 +22,11 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  // 关键：立即 skipWaiting，绝不让预缓存卡住激活。
-  // 否则任一资源下载慢/失败 → SW 卡在 installing → 旧 SW 继续返回旧缓存。
+  // network-first 下无需预缓存：资源在 fetch 时按需写入缓存。
+  // 关键：install 立即完成，绝不让 addAll/请求挂起卡住激活，
+  // 否则 SW 卡在 installing → 旧 SW 继续用 cache-first 返回旧缓存。
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(CORE_ASSETS.map((u) => cache.add(u).catch(() => null))))
-      .catch(() => null)
-  );
+  event.waitUntil(Promise.resolve());
 });
 
 self.addEventListener('activate', (event) => {
