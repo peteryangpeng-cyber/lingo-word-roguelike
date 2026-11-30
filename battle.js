@@ -1440,7 +1440,7 @@ function renderRunResult() {
       ${lastBattleReport?`<div class="cta-row" style="margin-top:12px">
         <button class="cta" data-act="report-preview">📄 查看报告</button>
         <button class="cta ghost" data-act="report-download">⬇️ 下载 PDF</button>
-        <button class="cta ghost" data-act="report-save">💾 保存</button></div>`:''}
+        <button class="cta ghost" data-act="report-save">${(typeof window.LingoReport==='object'&&window.LingoReport.get(lastBattleReport.id))?'✓ 已保存':'💾 保存'}</button></div>`:''}
       <div class="cta-row"><button class="cta" data-act="bt-again">再来一次</button><button class="cta ghost" data-act="bt-return">${r.review || r.endless ? '返回游戏中心' : '返回章节'}</button></div>
       <p class="note">星尘可用于永久强化：游戏 → 星火营地。真实掌握率 ${realMastery()}%（${masteredCount()}/${learnedCount()} 词）。</p></div></div></div>`;
 }

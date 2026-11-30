@@ -364,8 +364,17 @@
   function save(report) {
     try {
       var arr = list();
-      arr.unshift(Object.assign({}, report, { savedAt: Date.now() }));
-      arr = arr.slice(0, 30);
+      var idx = -1;
+      for (var i = 0; i < arr.length; i++) { if (arr[i] && arr[i].id === report.id) { idx = i; break; } }
+      var entry = Object.assign({}, report, { savedAt: Date.now() });
+      if (idx >= 0) {
+        // 同一份报告重复保存：更新原有那份并置顶，不再新增副本
+        arr.splice(idx, 1);
+        arr.unshift(entry);
+      } else {
+        arr.unshift(entry);
+        arr = arr.slice(0, 30);
+      }
       localStorage.setItem(STORE_KEY, JSON.stringify(arr));
       return true;
     } catch (e) { return false; }

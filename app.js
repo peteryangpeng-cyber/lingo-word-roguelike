@@ -1029,7 +1029,7 @@ function renderResult(){
       ${lastReport?`<div class="cta-row" style="margin-top:12px">
         <button class="cta" data-act="report-preview">📄 查看报告</button>
         <button class="cta ghost" data-act="report-download">⬇️ 下载 PDF</button>
-        <button class="cta ghost" data-act="report-save">💾 保存</button></div>`:''}
+        <button class="cta ghost" data-act="report-save">${window.LingoReport.get(lastReport.id)?'✓ 已保存':'💾 保存'}</button></div>`:''}
       <button class="primary" data-act="close">继续冒险</button>
       ${mode==='single'?`<div class="cta-row"><button class="cta ghost" data-act="single" data-en="${wordCardEn}">再练一次</button></div>`:''}
       <div class="note">真实掌握率 ${realMastery()}%（${masteredCount()}/${learnedCount()} 词）· 到期复习 ${dueWords().length} 词</div>
@@ -1156,7 +1156,8 @@ function handleClick(e){
     notice='已生成 PDF：'+name;render();return;
   }
   if(a==='report-save'&&activeReport&&typeof window.LingoReport==='object'){
-    notice=window.LingoReport.save(activeReport)?'报告已保存，可在「我的 → 学习报告」回看。':'保存失败：本机存储空间不足。';
+    const wasSaved=!!(activeReport.id&&window.LingoReport.get(activeReport.id));
+    notice=window.LingoReport.save(activeReport)?(wasSaved?'报告已更新，仍只有一份，可在「我的 → 学习报告」回看。':'报告已保存，可在「我的 → 学习报告」回看。'):'保存失败：本机存储空间不足。';
     render();return;
   }
   if(a==='report-open'&&typeof window.LingoReport==='object'){
