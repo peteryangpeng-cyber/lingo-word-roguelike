@@ -153,7 +153,8 @@
 .onb-opts.onb-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .onb-opt{width:100%;text-align:left;background:#fff;border:1px solid #d5d9dc;border-radius:14px;
   padding:16px 14px;min-height:72px;font-weight:800;font-size:16px;color:#2f3336;
-  box-shadow:0 3px 0 #e6e8ea;cursor:pointer;transition:transform .08s,box-shadow .08s,border-color .15s}
+  box-shadow:0 3px 0 #e6e8ea;cursor:pointer;transition:transform .08s,box-shadow .08s,border-color .15s;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .onb-opt:active{transform:translateY(2px);box-shadow:0 1px 0 #e6e8ea}
 .onb-opt:hover{border-color:#1cb0f6}
 .onb-opt b{display:block;font-size:16px;line-height:1.3}
@@ -238,6 +239,18 @@
     }
   }
 
+  /* Android WebView 里 button 的 click 有时被吞，
+   * 用 pointerdown 兜底。用时间戳防重复（pointerdown 后 500ms 内忽略 click）。 */
+  let lastTriggerAt = 0;
+  function handlePointer(e){
+    handleClick(e);
+    lastTriggerAt = Date.now();
+  }
+  function handleClickGuard(e){
+    if (Date.now() - lastTriggerAt < 500) return;
+    handleClick(e);
+  }
+
   function finish(){
     const r = recommend(answers.role, answers.goal, answers.timeBank);
     const profile = {
@@ -272,7 +285,8 @@
     rootEl = document.createElement('div');
     rootEl.className = 'onb-root';
     rootEl.innerHTML = '<div class="onb-card"></div>';
-    rootEl.addEventListener('click', handleClick);
+    rootEl.addEventListener('click', handleClickGuard);
+    rootEl.addEventListener('pointerdown', handlePointer);
     document.body.appendChild(rootEl);
     step = 0;
     answers.role = null; answers.goal = null; answers.timeBank = null;
