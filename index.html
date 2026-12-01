@@ -729,7 +729,8 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
   box-shadow:0 3px 14px rgba(255,143,200,.10);transition:transform .12s}
 .nest-card:active{transform:scale(.985)}
 .nest-avatar{width:50px;height:50px;flex:none;border-radius:16px;display:grid;place-items:center;
-  font-size:31px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}
+  font-size:31px;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}
+.nest-avatar img{width:100%;height:100%;object-fit:cover}
 .nest-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nest-info b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nest-info small{font-size:11px;color:var(--muted)}
@@ -754,7 +755,13 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
 .pet-card:active,.egg-card:active{transform:scale(.95)}
 .pet-card.sel{border-color:#ff8fc8;background:#fff7fb}
 .pet-art{width:66px;height:66px;border-radius:20px;border:3px solid #fff;display:grid;place-items:center;
-  font-size:40px;position:relative;line-height:1;box-shadow:inset 0 -4px 0 rgba(0,0,0,.05)}
+  font-size:40px;position:relative;line-height:1;overflow:hidden;box-shadow:inset 0 -4px 0 rgba(0,0,0,.05)}
+.pet-art img,.hatch-avatar img,.codex-ico img,.nest-avatar img,.hero-icon img{
+  width:100%;height:100%;object-fit:cover;display:block}
+.pet-detail-art{overflow:hidden}
+.pet-detail-art img{width:100%;height:100%;object-fit:cover;display:block}
+.deco-badge{position:absolute;top:-6px;right:-4px;font-size:20px;z-index:2;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+.pet-detail-art .deco-badge{position:absolute;top:-4px;right:-2px}
 .pet-art span{position:absolute;top:-8px;right:-6px;font-size:19px}
 .pet-card b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pet-card small{font-size:10px}
@@ -763,7 +770,7 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
 .pet-detail{margin-top:12px;background:linear-gradient(160deg,#fffafc,#fff)}
 .pet-detail-head{display:flex;gap:12px;align-items:center}
 .pet-detail-art{width:78px;height:78px;flex:none;border-radius:22px;border:3px solid #fff;
-  display:grid;place-items:center;font-size:26px;position:relative;
+  display:grid;place-items:center;font-size:26px;position:relative;overflow:hidden;
   box-shadow:inset 0 -4px 0 rgba(0,0,0,.05)}
 .pet-detail-art::before{content:'';position:absolute;inset:0;display:grid;place-items:center;font-size:44px}
 .skin-label{font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 7px}
@@ -785,7 +792,14 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
 .empty-ico{font-size:62px;animation:eggWobble 2.4s ease-in-out infinite}
 .empty-pet h2{margin:8px 0 4px}
 .hatch-box{text-align:center;padding:20px 14px}
-.hatch-egg{font-size:82px;line-height:1.2;animation:eggWobble .9s ease-in-out infinite}
+.hatch-egg{width:140px;height:140px;margin:0 auto;line-height:1.2;animation:eggWobble .9s ease-in-out infinite}
+.hatch-egg img{width:100%;height:100%;object-fit:contain;display:block}
+.egg-emoji{width:80px;height:80px;margin:0 auto;position:relative}
+.egg-emoji img{width:100%;height:100%;object-fit:contain;display:block}
+.egg-shine{position:absolute;top:-6px;right:-8px;font-size:24px;animation:pop .5s}
+.codex-ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:32px;overflow:hidden}
+.hero-icon{overflow:hidden}
+.hero-icon img{width:100%;height:100%;object-fit:cover;display:block}
 .hatch-egg.shiny{filter:drop-shadow(0 0 15px #ffd83d)}
 .hatch-box .spell-input{margin:8px 0 2px}
 .hatch-show{text-align:center;padding:14px 8px 20px;position:relative}

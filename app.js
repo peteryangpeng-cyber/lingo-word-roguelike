@@ -760,7 +760,7 @@ function renderHome(){
     if(typeof window.LingoPets!=='object')return '';
     const P=window.LingoPets,pet=P.partner(),t=pet?P.typeOf(pet.type):null;
     return `<div class="card nest-card" data-act="pet-nest" role="button" tabindex="0">
-      <div class="nest-avatar" style="background:${t?t.bg:'#fff0f5'}">${t?t.icon:'🥚'}</div>
+      <div class="nest-avatar" style="background:${t?t.bg:'#fff0f5'}">${t?`<img src="${P.imgOf(t.id)}" alt="${t.name}">`:'🥚'}</div>
       <div class="nest-info"><b>${pet?esc(pet.name):'你的词灵小窝'}</b>
         <small>🥚 ${P.eggCount()} 枚蛋 · ${P.petCount()} 只词灵 · 点我去看看</small></div>
       <span class="nest-arrow">›</span></div>`;
@@ -925,7 +925,7 @@ function renderMine(){
       const P=window.LingoPets,p=P.partner(),t=p?P.typeOf(p.type):null;
       const got=Object.keys(P.codex()).length;
       return `<div class="card"><h2>🥚 词灵小窝</h2>
-        <div class="hero-row"><div class="hero-icon" style="background:${t?t.bg:'#fff0f5'}">${t?t.icon:'🐣'}</div>
+        <div class="hero-row"><div class="hero-icon" style="background:${t?t.bg:'#fff0f5'}">${t?`<img src="${P.imgOf(t.id)}" alt="${t.name}">`:'🐣'}</div>
           <div class="hero-text"><b>${p?esc(p.name):'还没有词灵伙伴'}</b>
           <p>已收集 ${P.petCount()} 只 · 图鉴 ${got}/${P.types.length} · 待孵化 ${P.eggCount()} 枚蛋。答对题目就会掉蛋！</p></div></div>
         <div class="cta-row" style="margin-top:10px"><button class="cta gold" data-act="pet-nest">进入小窝</button></div></div>`;
@@ -1109,7 +1109,7 @@ function renderPets(){
   if(petJustHatched){
     const t=P.typeOf(petJustHatched.type),rar=P.rarity[t.rarity],sk=P.skinOf(petJustHatched.skin);
     body=`<div class="hatch-show"><div class="hatch-rays">✨</div>
-      <div class="hatch-avatar" style="background:${t.bg};border-color:${sk.ring}">${t.icon}</div>
+      <div class="hatch-avatar" style="background:${t.bg};border-color:${sk.ring}"><img src="${P.imgOf(t.id)}" alt="${t.name}"></div>
       <h2>孵化成功！</h2><div class="hatch-name">${esc(petJustHatched.name)}</div>
       <div class="hatch-rarity" style="color:${rar.color}">${rar.stars} ${rar.name}${petJustHatched.shiny?' · ✨闪光':''}</div>
       <p class="sub">${t.trait}。它已经住进你的小窝啦！</p>
@@ -1117,7 +1117,7 @@ function renderPets(){
   }else if(petHatching){
     const egg=eggs.filter(e=>e.id===petHatching)[0];
     if(!egg){petHatching=null;render();return;}
-    body=`<div class="card hatch-box"><div class="hatch-egg ${egg.shiny?'shiny':''}">🥚</div>
+    body=`<div class="card hatch-box"><div class="hatch-egg ${egg.shiny?'shiny':''}"><img src="${P.eggImg()}" alt="词灵蛋"></div>
       <h2>${egg.shiny?'✨ 闪光蛋要破壳了！':'蛋蛋要破壳了！'}</h2>
       <p class="sub">${egg.shiny?'这只一定是稀有或史诗词灵！':'给它取个名字，从此就是你的伙伴。'}</p>
       <input class="spell-input" id="petNameInput" data-act="pet-name" maxlength="8"
@@ -1133,7 +1133,7 @@ function renderPets(){
       body=`<div class="pet-grid">${pets.map(p=>{
         const t=P.typeOf(p.type),sk=P.skinOf(p.skin),rar=P.rarity[t.rarity];
         return `<button class="pet-card ${petSel===p.id?'sel':''}" data-act="pet-select" data-id="${p.id}">
-          <div class="pet-art" style="background:${t.bg};border-color:${sk.ring}"><span>${sk.deco}</span>${t.icon}</div>
+          <div class="pet-art" style="background:${t.bg};border-color:${sk.ring}"><span>${sk.deco}</span><img src="${P.imgOf(t.id)}" alt="${t.name}"></div>
           <b>${esc(p.name)}</b><small style="color:${rar.color}">${rar.stars} ${t.name}</small>
           ${P.partner()&&P.partner().id===p.id?'<i class="partner-flag">搭档</i>':''}</button>`;
       }).join('')}</div>`;
@@ -1142,7 +1142,7 @@ function renderPets(){
         const t=P.typeOf(sel.type),sk=P.skinOf(sel.skin),rar=P.rarity[t.rarity];
         const isPartner=!!(P.partner()&&P.partner().id===sel.id);
         body+=`<div class="card pet-detail"><div class="pet-detail-head">
-          <div class="pet-detail-art" style="background:${t.bg};border-color:${sk.ring}">${sk.deco}${t.icon}</div>
+          <div class="pet-detail-art" style="background:${t.bg};border-color:${sk.ring}"><span class="deco-badge">${sk.deco}</span><img src="${P.imgOf(t.id)}" alt="${t.name}"></div>
           <div style="flex:1;min-width:0"><h2 style="margin:0">${esc(sel.name)}
             <button class="mini" data-act="pet-rename" data-id="${sel.id}">改名</button></h2>
             <p class="sub" style="margin:2px 0">${t.name} · <span style="color:${rar.color}">${rar.stars} ${rar.name}</span>${sel.shiny?' ✨闪光':''}</p>
@@ -1168,7 +1168,7 @@ function renderPets(){
     }else{
       body=`<p class="sub">点一枚蛋开始孵化。普通蛋也可能孵出稀有词灵哦！</p>
         <div class="egg-grid">${eggs.map(e=>`<button class="egg-card ${e.shiny?'shiny':''}" data-act="pet-hatch" data-id="${e.id}">
-          <div class="egg-emoji">${e.shiny?'✨🥚':'🥚'}</div>
+          <div class="egg-emoji"><img src="${P.eggImg()}" alt="词灵蛋"><span class="egg-shine">${e.shiny?'✨':''}</span></div>
           <b>${e.shiny?'闪光蛋':'词灵蛋'}</b><small>${e.shiny?'必出稀有以上':'点我孵化'}</small></button>`).join('')}</div>`;
     }
   }else{
@@ -1176,7 +1176,7 @@ function renderPets(){
       <div class="pet-codex">${P.types.map(t=>{
         const n=codex[t.id]||0,got=n>0,rar=P.rarity[t.rarity];
         return `<div class="codex-pet ${got?'got':'locked'}">
-          <div class="codex-ico" style="background:${got?t.bg:'#eef0f2'}">${got?t.icon:'❔'}</div>
+          <div class="codex-ico" style="background:${got?t.bg:'#eef0f2'}">${got?`<img src="${P.imgOf(t.id)}" alt="${t.name}">`:'❔'}</div>
           <b>${got?t.name:'？？？'}</b><small style="color:${got?rar.color:'#aaa'}">${rar.stars} ${rar.name}</small>
           <small>${got?'已收集 '+n+' 只':'未解锁'}</small></div>`;
       }).join('')}</div>`;

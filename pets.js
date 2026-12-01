@@ -21,6 +21,8 @@ var TYPES=[
   {id:'dragon',  name:'星梦小龙', icon:'🐉', rarity:3, bg:'#ffe1ee', trait:'会喷小星星'},
   {id:'owl',     name:'智慧鸮鸮', icon:'🦉', rarity:3, bg:'#efe4d2', trait:'什么都知道'}
 ];
+/* 每只宠物配 3D 盲盒手办图（pets3d/<id>.png），egg 为闪光蛋形象 */
+var IMG_BASE='pets3d/';
 /* 5 套装扮：孩子能「打扮」自己的词灵，这是蛋仔/装扮类游戏的核心吸引力 */
 var SKINS=[
   {id:'plain', name:'原味',   deco:'',   ring:'#ffffff'},
@@ -48,8 +50,10 @@ try{
 }catch(e){db=fresh();}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 
-function typeOf(id){for(var i=0;i<TYPES.length;i++)if(TYPES[i].id===id)return TYPES[i];return TYPES[0];}
-function skinOf(id){for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];return SKINS[0];}
+function   typeOf(id){for(var i=0;i<TYPES.length;i++)if(TYPES[i].id===id)return TYPES[i];return TYPES[0];}
+  function imgOf(id){return IMG_BASE+id+'.png';}
+  function eggImg(){return IMG_BASE+'egg.png';}
+  function skinOf(id){for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];return SKINS[0];}
 function pickRarity(shiny){
   var r=Math.random();
   if(shiny)return r<0.5?2:3;
@@ -124,7 +128,7 @@ window.LingoPets={
   total:function(){return db.total;},
   drops:function(){return db.drops;},
   session:function(){return db.session;},
-  typeOf:typeOf, skinOf:skinOf,
+  typeOf:typeOf, skinOf:skinOf, imgOf:imgOf, eggImg:eggImg,
   find:function(id){return findPet(id);},
   _db:function(){return JSON.parse(JSON.stringify(db));}
 };
