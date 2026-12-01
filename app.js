@@ -463,6 +463,18 @@ function mixedQuestions(n,rng){
   });
 }
 
+/* 全局 emoji → 3D 图标映射（无映射时返回原 emoji） */
+const EMOJI_IMG={
+  '☕':'coffee','✈️':'plane','⏰':'clock','⚽':'ball','❄️':'snow','☀️':'sun','☁️':'cloud',
+  '❤️':'heart','⭐':'star','⚡':'bolt','💰':'coin','🔥':'fire','⛰️':'mountain',
+  '⚓':'anchor','⚔️':'sword','⚖️':'scale','🏔️':'mountain'
+};
+function emojiImg(e, cls){
+  const k=String(e||'').trim();
+  const img=EMOJI_IMG[k];
+  if(!img) return k;
+  return `<img class="emoji3d ${cls||''}" src="icons3d/${img}.png" alt="${k}">`;
+}
 /* ---------- 运行时 ---------- */
 let tab='home';
 let bank='base';               // base | gaokao | gre，三套词书独立闯关
@@ -703,20 +715,18 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v7.1 · 2026-12-01';
+const APP_BUILD='v7.2 · 2026-12-01';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
 function renderTop(){
   ensureDaily();
-  /* 顶栏是静态 DOM（不在 #screen/#tabbar 内），单独走 emojiHtml 转换 */
-  const hasEmoji=typeof emojiHtml==='function';
-  const put=(id,html)=>{const el=document.getElementById(id);if(!el)return;
-    if(hasEmoji)el.innerHTML=emojiHtml(html);else el.textContent=html;};
-  put('bXp','⚡'+state.xp);
-  put('bCoin','💰'+state.coins);
+  /* 顶栏用 3D 图标替换 emoji */
+  const put=(id,html)=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=html;};
+  put('bXp',emojiImg('⚡','top3d')+state.xp);
+  put('bCoin',emojiImg('💰','top3d')+state.coins);
   put('bLv','Lv.'+levelOf(state.xp));
-  put('bStreak','🔥'+state.streak.count);
+  put('bStreak',emojiImg('🔥','top3d')+state.streak.count);
 }
 function renderTabs(){
   tabbarEl.innerHTML=TABS.map(t=>`<button class="tab ${t.id===tab?'on':''}" data-act="tab" data-tab="${t.id}">
@@ -869,7 +879,7 @@ function renderWords(){
     ${wordView==='all'?`<div class="filters">${chips.join('')}</div>`:
       `<div class="cta-row"><button class="cta" data-act="review-wrong" ${wrongCount?'':'disabled'}>错词专项复习</button></div>`}
     <div class="card">${pageWords.length?pageWords.map(w=>{const s=statusOf(w.en);
-      return `<div class="word-item"><span class="w-emoji">${w.emoji}</span><div>
+      return `<div class="word-item"><span class="w-emoji">${emojiImg(w.emoji,'w-emoji3d')}</span><div>
         <div class="w-en">${w.en}</div><div class="w-zh">${w.zh} · ${w.en}</div></div>
         <span class="w-status s${s}">${SN[s]}</span>
         <button class="mini" data-act="wordcard" data-en="${w.en}">详情</button></div>`;}).join(''):'<p class="sub">没有匹配的单词</p>'}</div>
@@ -974,7 +984,7 @@ function renderQuiz(){
     'unscramble':'连词成句 · 按顺序点','match':'单词配对 · 英中相连'}[q.type];
   let body='';
   if(q.type==='choice-zh'||q.type==='choice-en'||q.type==='listen'||q.type==='image'){
-    if(q.type==='image')body+=`<div class="bigemoji">${q.word.emoji}</div>`;
+    if(q.type==='image')body+=`<div class="bigemoji">${emojiImg(q.word.emoji,'bigemoji3d')}</div>`;
     if(q.type==='listen'){
       const hint=q.word.en[0].toUpperCase()+'_'.repeat(q.word.en.length-1)+'（'+q.word.en.length+' 字母）';
       body+=`<div style="text-align:center"><button class="speak" data-act="speak">🔊 听发音</button></div>
@@ -1086,7 +1096,7 @@ function renderWordCard(){
     <button class="back" data-act="close" style="border:none;background:none;font-weight:800;color:var(--muted);padding:8px 0;min-height:44px">← 返回</button>
     <b style="font-size:13px">单词卡片</b></div>
     <div class="overlay-body"><div class="card" style="text-align:center">
-      <div style="font-size:52px">${w.emoji}</div><div class="wordcard-en">${w.en}</div>
+      <div class="wordcard-emoji">${emojiImg(w.emoji,'wordcard3d')}</div><div class="wordcard-en">${w.en}</div>
       <div class="wordcard-zh">${w.zh}</div>
       <button class="speak" data-act="speak-word" data-en="${w.en}">🔊 听发音</button>
       <div style="margin-top:12px"><span class="tag">${SN[s]}</span></div>

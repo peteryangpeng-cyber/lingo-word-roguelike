@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'lingo-v16';
+const CACHE_NAME = 'lingo-v17';
 
 const CORE_ASSETS = [
   './',
@@ -30,7 +30,23 @@ const CORE_ASSETS = [
   './pets3d/unicorn.png',
   './pets3d/dragon.png',
   './pets3d/owl.png',
-  './pets3d/egg.png'
+  './pets3d/egg.png',
+  './icons3d/coffee.png',
+  './icons3d/plane.png',
+  './icons3d/clock.png',
+  './icons3d/ball.png',
+  './icons3d/snow.png',
+  './icons3d/sun.png',
+  './icons3d/cloud.png',
+  './icons3d/heart.png',
+  './icons3d/star.png',
+  './icons3d/bolt.png',
+  './icons3d/coin.png',
+  './icons3d/fire.png',
+  './icons3d/mountain.png',
+  './icons3d/anchor.png',
+  './icons3d/sword.png',
+  './icons3d/scale.png'
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png'
