@@ -1112,7 +1112,7 @@ function renderExpedition() {
   const cards = units.map(u => {
     const unlocked = chapterUnlocked(u.id), rec = chapterRecord(u.id), stars = chapterStars(u.id), tier = chapterMaxTier(u.id);
     return `<button class="chapter-card ${unlocked ? '' : 'locked'}" data-act="bt-chapter" data-id="${u.id}" ${unlocked ? '' : 'disabled'}>
-      <div class="chapter-icon">${unlocked ? u.icon : '🔒'}</div><div class="chapter-name">${u.title}</div>
+      <div class="chapter-icon">${unlocked ? emojiImg(u.icon,'top3d') : '🔒'}</div><div class="chapter-name">${u.title}</div>
       <div class="chapter-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
       <div class="chapter-meta">${unlocked ? ('词境 ' + DIFFS[tier - 1].tag + ' · ' + (rec && rec.clears ? rec.clears + ' 次通关' : '未通关')) : '通关上一章解锁'}</div>
     </button>`;
@@ -1136,7 +1136,7 @@ function renderChapter() {
   }).join('');
   const team = ensureMeta().lastTeam;
   screenEl.innerHTML = hubTop('章节 · ' + unit.title, 'bt-exp-back') +
-    `<div class="card exp-chapter-hero"><div class="exp-chapter-head"><div class="exp-chapter-icon">${unit.icon}</div>
+    `<div class="card exp-chapter-hero"><div class="exp-chapter-head"><div class="exp-chapter-icon">${emojiImg(unit.icon,'top3d')}</div>
       <div><h1 style="margin:0">${unit.title}</h1><p class="sub" style="margin:4px 0 0">第 ${chapterIndex(unit.id) + 1} 章 · ${unit.lessons.length} 课 / ${unit.lessons.reduce((n, l) => n + l.words.length, 0)} 词</p></div></div>
       <div class="exp-chapter-stats"><div><b>${chapterStars(unit.id)}★</b><span>最佳星级</span></div><div><b>${rec ? rec.clears || 0 : 0}</b><span>通关次数</span></div><div><b>${maxTier}</b><span>最高词境</span></div></div></div>
     <div class="card"><h2>选择词境</h2><div class="diff-row">${diffBtns}</div><p class="sub" style="margin:10px 0 0">词境越高，敌人生命与攻击越强；通关后解锁下一词境。</p></div>
@@ -1156,7 +1156,7 @@ function renderTeam() {
   const cards = SPIRITS.map(s => {
     const owned = m.unlocked.includes(s.id), sel = pending.team.includes(s.id), cost = UNLOCK_COST[s.id];
     return `<div class="spirit-pick ${sel ? 'sel' : ''} ${owned ? '' : 'locked'}" data-act="bt-pick" data-id="${s.id}">
-      <div class="sp-ico">${s.icon}</div><div class="sp-name">${s.name}</div>
+      <div class="sp-ico">${emojiImg(s.icon,'top3d')}</div><div class="sp-name">${s.name}</div>
       <div class="sp-lv">${owned ? 'Lv.' + spiritLv(s.id) : '未解锁'}</div>
       <div class="sp-passive">${s.passive}</div><div class="sp-skill">${s.skill.name} · ${s.skill.cost}⚡ 冷却${s.skill.cd}</div>
       ${owned ? '' : `<button class="mini" data-act="bt-unlock" data-id="${s.id}" ${m.stardust < cost ? 'disabled' : ''}>🌟${cost} 解锁</button>`}
@@ -1173,7 +1173,7 @@ function renderTeam() {
 }
 function codexRelicCard(r, seen) {
   return `<div class="codex-card ${seen ? '' : 'locked'} r${r.rarity}" title="${seen ? esc(r.name + '：' + r.desc) : '继续远征以发现'}">
-    <div class="codex-ico">${seen ? r.icon : '❓'}</div>
+    <div class="codex-ico">${seen ? emojiImg(r.icon,'top3d') : '❓'}</div>
     <b>${seen ? r.name : '未发现'}</b>
     <small>${seen ? r.desc : '继续远征以发现'}</small>
     <span class="codex-tag">${['普通', '稀有', '史诗'][r.rarity - 1]}</span></div>`;
@@ -1190,17 +1190,17 @@ function renderCodexPanel(m) {
       <div class="codex-grid">${list.map(r => codexRelicCard(r, !!m.seenRelics[r.id])).join('')}</div></div>`;
   }).join('');
   const bosses = BOSSES.map(b => `<div class="codex-card ${m.seenBosses[b.id] ? '' : 'locked'} boss">
-    <div class="codex-ico">${m.seenBosses[b.id] ? b.icon : '❓'}</div><b>${m.seenBosses[b.id] ? b.name : '未遭遇'}</b>
+    <div class="codex-ico">${m.seenBosses[b.id] ? emojiImg(b.icon,'top3d') : '❓'}</div><b>${m.seenBosses[b.id] ? b.name : '未遭遇'}</b>
     <small>${m.seenBosses[b.id] ? b.desc : '在章节尽头等待'}</small><span class="codex-tag">Boss</span></div>`).join('');
   const enemies = ENEMIES.map(e => `<div class="codex-card ${m.seenEnemies[e.id] ? '' : 'locked'}">
-    <div class="codex-ico">${m.seenEnemies[e.id] ? e.icon : '❓'}</div><b>${m.seenEnemies[e.id] ? e.name : '未遭遇'}</b>
+    <div class="codex-ico">${m.seenEnemies[e.id] ? emojiImg(e.icon,'top3d') : '❓'}</div><b>${m.seenEnemies[e.id] ? e.name : '未遭遇'}</b>
     <small>${m.seenEnemies[e.id] ? e.desc : '继续远征以发现'}</small></div>`).join('');
   return `<div class="codex-progress"><div><b>${seenCount}/25</b><span>遗物</span></div>
     <div><b>${bossCount}/3</b><span>Boss</span></div><div><b>${enemyCount}/8</b><span>敌人</span></div>
     <div><b>${m.unlocked.length}/6</b><span>词灵</span></div></div>
     <p class="sub">图鉴是永久记录：获得过的遗物、遭遇过的敌人和 Boss 都会保留。未发现的条目会显示为未知。</p>
     ${schools}
-    <h2>👑 Boss 图鉴</h2><div class="codex-grid">${bosses}</div>
+    <h2>${emojiImg('👑','h3d')} Boss 图鉴</h2><div class="codex-grid">${bosses}</div>
     <h2>👾 敌人图鉴</h2><div class="codex-grid codex-grid-3">${enemies}</div>`;
 }
 function renderQuestPanel(m) {
@@ -1211,7 +1211,7 @@ function renderQuestPanel(m) {
       : st.done ? `<button class="mini gold" data-act="bt-claim" data-id="${q.id}">领取 🌟${q.reward}</button>`
       : `<span class="quest-wait">${st.value}/${st.target}</span>`;
     return `<div class="quest-card ${st.done ? 'done' : ''} ${st.claimed ? 'claimed' : ''}">
-      <div class="quest-ico">${q.icon}</div>
+      <div class="quest-ico">${emojiImg(q.icon,'top3d')}</div>
       <div class="quest-main"><div class="quest-title"><b>${q.name}</b><small>🌟 ${q.reward}</small></div>
         <p>${q.desc}</p><div class="quest-bar"><i style="width:${pct}%"></i></div>
         <div class="quest-meta">${st.value}/${st.target}</div></div>
@@ -1256,7 +1256,7 @@ function renderCamp() {
   const spirits = SPIRITS.map(s => {
     const owned = m.unlocked.includes(s.id), lv = spiritLv(s.id), xp = spiritXp(s.id);
     const need = lv >= 10 ? 0 : XP_LEVELS[lv + 1], pct = lv >= 10 ? 100 : Math.min(100, need ? xp / need * 100 : 0);
-    return `<div class="spirit-card ${owned ? '' : 'locked'}"><div class="sp-ico">${s.icon}</div>
+    return `<div class="spirit-card ${owned ? '' : 'locked'}"><div class="sp-ico">${emojiImg(s.icon,'top3d')}</div>
       <div style="flex:1;min-width:0"><div class="spirit-card-head"><b>${s.name}</b><span>${owned ? 'Lv.' + lv : '未解锁'}</span></div>
         <div class="sp-passive">${s.passive}</div><div class="xp-bar"><i style="width:${pct}%"></i></div>
         <div class="sp-skill">${s.skill.name}：${s.skillText} · ${s.skill.cost}⚡</div>
@@ -1296,7 +1296,7 @@ function hudBar() {
   return `<div class="bt-hud"><div class="bt-hp"><div class="bt-hp-label"><span>❤️ ${Math.max(0, run.hp)}/${run.maxHp}</span>${run.shield ? `<span class="shield">🛡️ ${run.shield}</span>` : ''}</div>
     <div class="hp-track"><i style="width:${pct}%"></i></div></div>
     <div class="bt-hud-right"><span class="energy-pips">${pips}</span><span class="combo ${run.combo >= 3 ? 'hot' : ''}">🔥 x${run.combo}</span>${run.wounds ? `<span class="wound" title="遗忘侵蚀：每次答错伤害提高 10%">☠️${run.wounds}</span>` : ''}<span>💰${run.coins}</span></div></div>
-    <div class="resonance-hud" title="${esc(rp.desc)}"><div class="resonance-label"><span>${rp.icon} ${rp.name}</span><b>${resonanceLabel}</b></div><div class="resonance-track"><i style="width:${resonance}%"></i></div></div>`;
+    <div class="resonance-hud" title="${esc(rp.desc)}"><div class="resonance-label"><span>${emojiImg(rp.icon,'top3d')} ${rp.name}</span><b>${resonanceLabel}</b></div><div class="resonance-track"><i style="width:${resonance}%"></i></div></div>`;
 }
 function relicBar() {
   if (!run.relics.length) return '<div class="relic-bar"><span class="relic-empty">还没有遗物</span></div>';
@@ -1343,13 +1343,13 @@ function resonanceRow() {
   const dis = !ready || run.answered;
   const label = run.resonanceUsed ? '本场共鸣已释放' : ready ? p.name + ' · 可以释放' : p.name + ' · 连对蓄能';
   return `<button class="resonance-btn ${ready ? 'ready' : ''}" data-act="bt-resonance" ${dis ? 'disabled' : ''} title="${esc(p.desc)}">
-    <span class="resonance-icon">${p.icon}</span><span><b>${label}</b><small>${p.desc}</small></span><span class="resonance-status">${ready ? '释放' : (run.resonance || 0) + '%'}</span></button>${run.resonanceMsg ? `<div class="resonance-msg">${esc(run.resonanceMsg)}</div>` : ''}`;
+    <span class="resonance-icon">${emojiImg(p.icon,'top3d')}</span><span><b>${label}</b><small>${p.desc}</small></span><span class="resonance-status">${ready ? '释放' : (run.resonance || 0) + '%'}</span></button>${run.resonanceMsg ? `<div class="resonance-msg">${esc(run.resonanceMsg)}</div>` : ''}`;
 }
 function enemyCard() {
   const e = run.enemy; if (!e) return '';
   const pct = Math.max(0, e.hp / e.maxHp * 100);
   return `<div class="enemy-card ${run.lastResult && run.lastResult.dmg > 0 ? 'hit' : ''}">
-    <div class="enemy-head"><span class="enemy-sprite">${e.icon}</span><div style="flex:1;min-width:0"><div class="enemy-name">${e.name}${e.enraged ? ' <span class="enraged">狂暴</span>' : ''}</div><div class="enemy-desc">${e.desc || ''}</div></div></div>
+    <div class="enemy-head"><span class="enemy-sprite">${emojiImg(e.icon,'top3d')}</span><div style="flex:1;min-width:0"><div class="enemy-name">${e.name}${e.enraged ? ' <span class="enraged">狂暴</span>' : ''}</div><div class="enemy-desc">${e.desc || ''}</div></div></div>
     <div class="hp-track enemy-hp"><i style="width:${pct}%"></i></div><div class="enemy-hp-text">${Math.max(0, e.hp)} / ${e.maxHp} HP</div><div class="intent">${intentText(e)}</div></div>`;
 }
 function renderFight() {
@@ -1398,7 +1398,7 @@ function renderReward() {
     return `<button class="reward-card r${r.rarity}" data-act="bt-relic" data-id="${id}"><div class="reward-ico">${r.icon}</div><div class="reward-name">${r.name}</div><div class="reward-rarity">${school ? school.icon + ' ' + school.name + ' · ' : ''}${['普通', '稀有', '史诗'][r.rarity - 1]}</div><div class="reward-desc">${r.desc}</div></button>`;
   }).join('');
   screenEl.innerHTML = hubTop('战利品 · 三选一', 'bt-skip', '← 放弃') +
-    `<div class="reward-head"><div class="result-icon">${lootHead}</div><h1>${lootTitle}</h1><p class="sub">同流派达到 2 件激活套组，4 件进一步质变。遗物只在本局生效，但会永久记录进图鉴。</p></div>
+    `<div class="reward-head"><div class="result-icon">${emojiImg(lootHead,'big3d')}</div><h1>${lootTitle}</h1><p class="sub">同流派达到 2 件激活套组，4 件进一步质变。遗物只在本局生效，但会永久记录进图鉴。</p></div>
     <div class="reward-cards">${cards}</div><div class="cta-row">
       <button class="cta ghost" data-act="bt-reward-reroll" ${run.rewardRerolled || run.coins < 8 ? 'disabled' : ''}>${run.rewardRerolled ? '已刷新本组' : '刷新这组（8💰）'}</button>
       <button class="cta ghost" data-act="bt-skip">放弃，换 12💰</button></div></div></div>`;

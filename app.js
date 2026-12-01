@@ -467,7 +467,11 @@ function mixedQuestions(n,rng){
 const EMOJI_IMG={
   '☕':'coffee','✈️':'plane','⏰':'clock','⚽':'ball','❄️':'snow','☀️':'sun','☁️':'cloud',
   '❤️':'heart','⭐':'star','⚡':'bolt','💰':'coin','🔥':'fire','⛰️':'mountain',
-  '⚓':'anchor','⚔️':'sword','⚖️':'scale','🏔️':'mountain'
+  '⚓':'anchor','⚔️':'sword','⚖️':'scale','🏔️':'mountain',
+  '🛡️':'shield','🛡':'shield','📖':'book','👑':'crown','🧠':'brain',
+  '🎁':'gift','🏆':'trophy','📜':'scroll','🌙':'moon','🗼':'tower',
+  '🎮':'gamepad','💡':'bulb','👤':'user',
+  '🏠':'house','🧭':'compass'
 };
 function emojiImg(e, cls){
   const k=String(e||'').trim();
@@ -715,7 +719,7 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v7.4 · 2026-12-01';
+const APP_BUILD='v7.5 · 2026-12-01';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
@@ -730,7 +734,7 @@ function renderTop(){
 }
 function renderTabs(){
   tabbarEl.innerHTML=TABS.map(t=>`<button class="tab ${t.id===tab?'on':''}" data-act="tab" data-tab="${t.id}">
-    <span class="t-ico">${t.ico}</span><span class="t-name">${t.name}</span></button>`).join('');
+    <span class="t-ico">${emojiImg(t.ico,'top3d')}</span><span class="t-name">${t.name}</span></button>`).join('');
 }
 /* 首页学习地图默认只展开「当前可学」的单元；不持久化，刷新后自动回到当前进度 */
 let homeMapExpanded=false;
@@ -738,7 +742,7 @@ function renderHome(){
   const due=dueWords();
   const hm=state.meta||defaultMeta();
   const activeRun=hm.activeRun;
-  const activeTip=activeRun?`<div class="card active-run-card"><div class="hero-row"><div class="hero-icon">📜</div>
+  const activeTip=activeRun?`<div class="card active-run-card"><div class="hero-row"><div class="hero-icon">${emojiImg('📜','hero3d')}</div>
     <div class="hero-text"><b>你有一局远征未完成</b><p>${activeRun.endless?'无尽词塔':activeRun.mode==='review'?'记忆回廊':'远征'} · 第 ${(activeRun.layer||0)+1} 层 · ❤️ ${activeRun.hp}/${activeRun.maxHp}</p></div></div>
     <div class="cta-row"><button class="cta gold" data-act="resume-run">继续这一局</button></div></div>`:'';
   const tasks=TASK_DEFS.map(t=>{const v=Math.min(state.daily.tasks[t.id],t.goal);
@@ -781,7 +785,7 @@ function renderHome(){
     <div class="bankbar">${BANKS.map(b=>`<button class="bank-chip ${b.id===bank?'on':''}" data-act="bank" data-bank="${b.id}">
       <span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
     ${activeTip}
-    <div class="card hero-card"><div class="hero-row"><div class="hero-icon">🧠</div>
+    <div class="card hero-card"><div class="hero-row"><div class="hero-icon">${emojiImg('🧠','hero3d')}</div>
       <div class="hero-text"><b>今日待复习 ${due.length} 词</b><p>${due.length?'按遗忘曲线安排，现在复习效果最好':'暂时没有到期单词，可以提前复习'}</p></div></div>
       <div class="cta-row"><button class="cta" data-act="review" ${due.length?'':'disabled'}>开始复习</button>
       <button class="cta ghost" data-act="review-all">提前复习</button></div></div>
@@ -801,7 +805,7 @@ function renderGames(){
     :active.mode==='review'?'记忆回廊 · 第 '+((active.layer||0)+1)+' 层'
     :((activeChapter&&activeChapter.title)||'远征')+' · 第 '+((active.layer||0)+1)+' 层'):'';
   const activeCard=active?`<div class="card active-run-card">
-      <div class="hero-row"><div class="hero-icon">📜</div><div class="hero-text">
+      <div class="hero-row"><div class="hero-icon">${emojiImg('📜','hero3d')}</div><div class="hero-text">
         <b>继续上次远征</b><p>${activeTitle} · ${activePhase} · ❤️ ${active.hp}/${active.maxHp}</p></div></div>
       <div class="cta-row"><button class="cta gold" data-act="resume-run">继续这一局</button>
       <button class="cta ghost" data-act="discard-run">放弃旧远征</button></div></div>`:'';
@@ -809,14 +813,14 @@ function renderGames(){
   const reviewWords=dueCount+state.wrongBook.length;
   const codexCount=Object.keys(meta.seenRelics||{}).length;
   const firstTip=meta.helpSeen?'':`<div class="card onboarding-tip">
-      <div class="hero-row"><div class="hero-icon">🧭</div><div class="hero-text">
+      <div class="hero-row"><div class="hero-icon">${emojiImg('🧭','hero3d')}</div><div class="hero-text">
         <b>第一次来？先看 3 分钟上手</b><p>学习 → 复习 → 远征 → 营地，四步就能玩明白。</p></div></div>
       <div class="cta-row"><button class="cta ghost" data-act="help">查看玩法说明</button></div></div>`;
   const reviewCard=reviewWords?`<div class="card review-run-card">
-      <div class="hero-row"><div class="hero-icon">🌙</div><div class="hero-text">
+      <div class="hero-row"><div class="hero-icon">${emojiImg('🌙','hero3d')}</div><div class="hero-text">
         <b>记忆回廊 · 复习远征</b><p>用 ${dueCount} 个到期词 + ${state.wrongBook.length} 个错词打一场短远征；答过的词会重新排入记忆曲线。</p></div></div>
       <div class="cta-row"><button class="cta blue" data-act="review-expedition">进入记忆回廊</button></div></div>`:'';
-  return `<h1>游戏中心 🎮</h1><p class="sub">当前词库：${bankMeta().icon} ${bankMeta().name}（${bankWords().length} 词）· 小游戏练手，真正的长期战在「词灵远征」。</p>
+  return `<h1>游戏中心 ${emojiImg('🎮','h3d')}</h1><p class="sub">当前词库：${bankMeta().icon} ${bankMeta().name}（${bankWords().length} 词）· 小游戏练手，真正的长期战在「词灵远征」。</p>
     ${firstTip}${activeCard}
     <div class="card exp-hero">
       <div class="exp-hero-glow">⚔️</div>
@@ -833,14 +837,14 @@ function renderGames(){
       <p class="exp-hero-note">遗物图鉴 ${codexCount}/25 · 章节点亮 ${cleared}/${bankUnits().length}</p>
     </div>
     <div class="card exp-endless">
-      <div class="hero-row"><div class="hero-icon">🗼</div><div class="hero-text">
+      <div class="hero-row"><div class="hero-icon">${emojiImg('🗼','hero3d')}</div><div class="hero-text">
         <b>无尽词塔</b><p>${best?'个人最高 '+best+' 层 · 敌人无限变强，检验你的构筑':'一局到底，敌人无限变强；每 2 层三选一遗物'}</p></div></div>
       <div class="cta-row"><button class="cta blue" data-act="endless">挑战无尽塔</button></div></div>
     ${reviewCard}
     <h2 style="margin-top:18px">🎲 每日小游戏</h2>
     <div class="grid2">${cards}</div>
     <div class="card" style="margin-top:14px;background:linear-gradient(135deg,#fffdf0,#fff6e0)">
-      <div class="hero-row"><div class="hero-icon">🎁</div><div class="hero-text">
+      <div class="hero-row"><div class="hero-icon">${emojiImg('🎁','hero3d')}</div><div class="hero-text">
         <b>每日挑战${dailyGoalHint()}</b><p>${state.daily.chest?'今天已完成，明天再来':'完成 10 道混合题，领取宝箱 +30 金币'}</p></div></div>
       <div class="cta-row"><button class="cta gold" data-act="daily" ${state.daily.chest?'disabled':''}>
         ${state.daily.chest?'✅ 已领取':'开启挑战'}</button></div></div>`;
@@ -867,7 +871,7 @@ function renderWords(){
     .concat(shown.map((u,i)=>`<button class="chip ${filterUnit===i+1?'on':''}" data-act="filter" data-i="${i+1}">${u.title}</button>`));
   const SN=['未学习','学习中','基本掌握','熟练掌握'];
   const wrongCount=state.wrongBook.filter(en=>pool.some(w=>w.en===en)).length;
-  return `<h1>我的词库 📖</h1><p class="sub">当前词书：${bankMeta().name} · ${wordView==='wrong'?'错词本 '+wrongCount+' 词':'共 '+pool.length+' 词'} · 第 ${wordPage}/${totalPages} 页（每页 ${WORDS_PER_PAGE}）</p>
+  return `<h1>我的词库 ${emojiImg('📖','h3d')}</h1><p class="sub">当前词书：${bankMeta().name} · ${wordView==='wrong'?'错词本 '+wrongCount+' 词':'共 '+pool.length+' 词'} · 第 ${wordPage}/${totalPages} 页（每页 ${WORDS_PER_PAGE}）</p>
     ${notice?`<div class="tip" style="color:var(--red-d)">${notice}</div>`:''}
     <div class="bankbar">${BANKS.map(b=>`<button class="bank-chip ${b.id===bank?'on':''}" data-act="bank" data-bank="${b.id}">
       <span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
@@ -894,14 +898,14 @@ function renderAchieve(){
   const badges=BADGES.map(b=>{const got=state.badges.includes(b.id);
     return `<div class="badge-card ${got?'got':''}"><div class="b-ico">${b.icon}</div>
       <div class="b-name">${b.name}</div><div class="b-desc">${b.desc}</div></div>`;}).join('');
-  return `<h1>成就墙 🏆</h1><p class="sub">这里只展示你自己的本地成就；排行榜需账号与后端，本版不虚构他人数据。</p>
+  return `<h1>成就墙 ${emojiImg('🏆','h3d')}</h1><p class="sub">这里只展示你自己的本地成就；排行榜需账号与后端，本版不虚构他人数据。</p>
     <div class="card level-box"><div style="display:flex;align-items:center;gap:14px">
       <div class="lv-big">Lv.${lv}</div><div style="flex:1"><b>累计 ${state.xp} XP</b>
       <div class="bar" style="height:10px;background:#eee;border-radius:99px;margin-top:6px;overflow:hidden">
         <i style="display:block;height:100%;width:${pct}%;background:var(--purple)"></i></div>
       <small style="color:var(--muted)">距下一级 ${Math.max(0,next-state.xp)} XP</small></div></div></div>
     <div class="card"><h2>勋章（${state.badges.length}/${BADGES.length}）</h2><div class="badges">${badges}</div></div>
-    <div class="card"><h2>🎁 宝箱记录</h2><p class="sub">${state.lastChest?'最近领取：'+state.lastChest:'尚未领取每日宝箱'}</p></div>`;
+    <div class="card"><h2>${emojiImg('🎁','h3d')} 宝箱记录</h2><p class="sub">${state.lastChest?'最近领取：'+state.lastChest:'尚未领取每日宝箱'}</p></div>`;
 }
 function renderMine(){
   const learned=learnedCount(),mastered=masteredCount();
@@ -913,7 +917,7 @@ function renderMine(){
   const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));
     const k=fmtDate(d);return {k,label:['日','一','二','三','四','五','六'][d.getDay()],v:(state.history[k]||{}).right||0};});
   const max=Math.max(1,...days.map(d=>d.v));
-  return `<h1>学习档案 👤</h1><p class="sub">真实掌握率按「熟练掌握词数 / 已学词数」计算，不等于刷题量。</p>
+  return `<h1>学习档案 ${emojiImg('👤','h3d')}</h1><p class="sub">真实掌握率按「熟练掌握词数 / 已学词数」计算，不等于刷题量。</p>
     <div class="card"><div class="stat-grid">
       <div class="stat"><b>${learned}</b><span>累计学习词</span></div>
       <div class="stat"><b>${mastered}</b><span>已掌握词</span></div>
@@ -922,7 +926,7 @@ function renderMine(){
       <div class="stat"><b>${state.streak.count}</b><span>连续学习天</span></div>
       <div class="stat"><b>${state.wrongBook.length}</b><span>遗忘词数</span></div>
     </div></div>
-    <div class="card"><h2>⚔️ 远征档案</h2><div class="stat-grid">
+    <div class="card"><h2>${emojiImg('⚔️','h3d')} 远征档案</h2><div class="stat-grid">
       <div class="stat"><b>${clears}</b><span>通关章节</span></div>
       <div class="stat"><b>${meta.stardust}</b><span>星尘</span></div>
       <div class="stat"><b>${meta.wins}/${meta.runs}</b><span>胜场/总场</span></div>
@@ -944,7 +948,7 @@ function renderMine(){
       <i style="height:${d.v/max*72}px"></i><small>${d.label}</small></div>`).join('')}</div></div>
     <div class="card"><h2>错词本</h2><p class="sub">${state.wrongBook.length?state.wrongBook.slice(0,20).map(en=>{
       const w=wordOf(en);return w?w.en+'（'+w.zh+'）':en;}).join(' · '):'暂无错词，继续保持！'}</p></div>
-    <div class="card"><h2>🛡️ 连胜保护</h2><div class="hero-row"><div class="hero-icon">❄️</div>
+    <div class="card"><h2>${emojiImg('🛡️','h3d')} 连胜保护</h2><div class="hero-row"><div class="hero-icon">${emojiImg('❄️','hero3d')}</div>
       <div class="hero-text"><b>连胜冻结卡 × ${state.freezeCards}</b>
       <p>漏学一天可自动补回连胜，每张 50💰。当前连胜 ${state.streak.count} 天。</p></div></div>
       <div class="cta-row"><button class="cta ghost" data-act="buy-freeze">购买冻结卡（50💰）</button></div></div>
@@ -1112,7 +1116,7 @@ function renderPets(){
   const P=window.LingoPets;
   const eggs=P.eggs(),pets=P.pets(),codex=P.codex();
   const tabs=[['pets','🐾 我的词灵 '+pets.length],['eggs','🥚 词灵蛋 '+eggs.length],
-    ['codex','📖 图鉴 '+Object.keys(codex).length+'/'+P.types.length]];
+    ['codex',emojiImg('📖','h3d')+' 图鉴 '+Object.keys(codex).length+'/'+P.types.length]];
   const tabHtml=tabs.map(t=>`<button class="pet-tab ${petTab===t[0]?'on':''}" data-act="pet-tab" data-t="${t[0]}">${t[1]}</button>`).join('');
   let body='';
 
@@ -1228,7 +1232,7 @@ function renderHelp(){
     <button class="back" data-act="help-back">← 返回</button>
     <b style="font-size:13px">玩法说明 · 3 分钟上手</b><span></span></div>
     <div class="overlay-body help-body">
-      <div class="help-hero"><div class="help-hero-icon">🦉</div><h1>先学，再打，再变强</h1>
+      <div class="help-hero"><div class="help-hero-icon">${emojiImg('🦉','hero3d')}</div><h1>先学，再打，再变强</h1>
         <p class="sub">这不是打卡软件。单词越熟，远征伤害越高；远征越深，越愿意把词记熟。下面四步就是完整循环。</p></div>
       <div class="help-steps">
         <div class="help-step"><b>1</b><span>📖 学习</span><p>在「学习」里按关卡学新词，6 题一课，完成解锁下一课。</p></div>
@@ -1236,7 +1240,7 @@ function renderHelp(){
         <div class="help-step"><b>3</b><span>⚔️ 远征</span><p>选章节和 3 只词灵，走 4 层地图；答对输出、答错挨打，通关拿星尘。</p></div>
         <div class="help-step"><b>4</b><span>🏕️ 营地</span><p>星尘永久强化生命/能量/治疗；词灵升级；图鉴和委托记录长期进度。</p></div>
       </div>
-      <div class="card"><h2>⚔️ 战斗规则</h2><ul class="help-list">
+      <div class="card"><h2>${emojiImg('⚔️','h3d')} 战斗规则</h2><ul class="help-list">
         <li><b>答对</b>：造成伤害、获得护盾、连击和词律；连击越高伤害越高。</li>
         <li><b>答错</b>：掉血、连击清零、遗忘侵蚀 +1；侵蚀会让后续答错更疼。</li>
         <li><b>词律共鸣</b>：连续答对攒满 100，可释放一次大招；效果由 3 只词灵的组合决定。</li>
