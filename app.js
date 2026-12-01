@@ -715,7 +715,7 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v7.2 · 2026-12-01';
+const APP_BUILD='v7.3 · 2026-12-01';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
