@@ -21,7 +21,7 @@ var TYPES=[
   {id:'dragon',  name:'星梦小龙', icon:'🐉', rarity:3, bg:'#ffe1ee', trait:'会喷小星星'},
   {id:'owl',     name:'智慧鸮鸮', icon:'🦉', rarity:3, bg:'#efe4d2', trait:'什么都知道'}
 ];
-/* 每只宠物配 3D 盲盒手办图（pets3d/<id>.png），egg 为闪光蛋形象 */
+/* 每只宠物配 3D 盲盒手办图（pets3d/<id>.webp），egg 为闪光蛋形象 */
 var IMG_BASE='pets3d/';
 /* 5 套装扮：孩子能「打扮」自己的词灵，这是蛋仔/装扮类游戏的核心吸引力 */
 var SKINS=[
@@ -51,8 +51,8 @@ try{
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 
 function   typeOf(id){for(var i=0;i<TYPES.length;i++)if(TYPES[i].id===id)return TYPES[i];return TYPES[0];}
-  function imgOf(id){return IMG_BASE+id+'.png';}
-  function eggImg(){return IMG_BASE+'egg.png';}
+  function imgOf(id){return IMG_BASE+id+'.webp';}
+  function eggImg(){return IMG_BASE+'egg.webp';}
   function skinOf(id){for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];return SKINS[0];}
 function pickRarity(shiny){
   var r=Math.random();

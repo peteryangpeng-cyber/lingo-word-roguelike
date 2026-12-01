@@ -477,7 +477,7 @@ function emojiImg(e, cls){
   const k=String(e||'').trim();
   const img=EMOJI_IMG[k];
   if(!img) return k;
-  return `<img class="emoji3d ${cls||''}" src="icons3d/${img}.png" alt="${k}">`;
+  return `<img class="emoji3d ${cls||''}" src="icons3d/${img}.webp" alt="${k}">`;
 }
 /* ---------- 运行时 ---------- */
 let tab='home';
@@ -719,7 +719,7 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v7.5 · 2026-12-01';
+const APP_BUILD='v7.6 · 2026-12-01';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
