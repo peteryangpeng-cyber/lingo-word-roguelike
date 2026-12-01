@@ -1119,7 +1119,7 @@ function renderExpedition() {
   }).join('');
   screenEl.innerHTML = hubTop('词灵远征 · 战役', 'bt-close') +
     `<p class="sub">每章 4 层：战斗 / 事件 / 精英 / 商店 / 篝火 / Boss。词灵与遗物是真正的构筑，星尘永久保留。</p>
-    <div class="bankbar">${BANKS.map(b => `<button class="bank-chip ${b.id === bank ? 'on' : ''}" data-act="bt-bank" data-bank="${b.id}"><span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
+    <div class="bankbar">${BANKS.map(b => `<button class="bank-chip ${b.id === bank ? 'on' : ''}" data-act="bt-bank" data-bank="${b.id}"><span>${emojiImg(b.icon,'top3d')}</span><b>${b.name}</b><small>${b.desc}</small></button>`).join('')}</div>
     ${battleMsg ? `<div class="tip" style="color:var(--red-d)">${battleMsg}</div>` : ''}
     <div class="chapter-grid">${cards}</div>
     <div class="card exp-tip"><b>怎么变强</b><p class="sub" style="margin:6px 0 0">① 通关章节 → 星尘 + 解锁下一章；② 星尘 → 星火营地永久强化；③ 词灵活跃 → 升级技能；④ 遗物每局三选一，决定这局打法。</p></div>
@@ -1132,7 +1132,7 @@ function renderChapter() {
   const diffBtns = DIFFS.map(d => {
     const locked = d.id > maxTier;
     return `<button class="diff-btn ${selectedTier === d.id ? 'on' : ''} ${locked ? 'locked' : ''}" data-act="bt-diff" data-tier="${d.id}" ${locked ? 'disabled' : ''}>
-      <b>${d.icon} ${d.name}</b><small>${locked ? '通关前一词境解锁' : d.desc}</small></button>`;
+      <b>${emojiImg(d.icon,'top3d')} ${d.name}</b><small>${locked ? '通关前一词境解锁' : d.desc}</small></button>`;
   }).join('');
   const team = ensureMeta().lastTeam;
   screenEl.innerHTML = hubTop('章节 · ' + unit.title, 'bt-exp-back') +
@@ -1140,8 +1140,8 @@ function renderChapter() {
       <div><h1 style="margin:0">${unit.title}</h1><p class="sub" style="margin:4px 0 0">第 ${chapterIndex(unit.id) + 1} 章 · ${unit.lessons.length} 课 / ${unit.lessons.reduce((n, l) => n + l.words.length, 0)} 词</p></div></div>
       <div class="exp-chapter-stats"><div><b>${chapterStars(unit.id)}★</b><span>最佳星级</span></div><div><b>${rec ? rec.clears || 0 : 0}</b><span>通关次数</span></div><div><b>${maxTier}</b><span>最高词境</span></div></div></div>
     <div class="card"><h2>选择词境</h2><div class="diff-row">${diffBtns}</div><p class="sub" style="margin:10px 0 0">词境越高，敌人生命与攻击越强；通关后解锁下一词境。</p></div>
-    <div class="card"><h2>本章 Boss</h2><div class="enemy-preview"><span class="enemy-preview-icon">${boss.icon}</span><div><b>${boss.name}</b><p class="sub" style="margin:3px 0 0">${boss.desc}</p></div></div></div>
-    <div class="card"><h2>出战词灵</h2><div class="team-preview">${team.map(id => { const s = spiritDef(id); return s ? `<span class="team-chip">${s.icon} ${s.name} Lv.${spiritLv(id)}</span>` : ''; }).join('')}</div>
+    <div class="card"><h2>本章 Boss</h2><div class="enemy-preview"><span class="enemy-preview-icon">${emojiImg(boss.icon,'top3d')}</span><div><b>${boss.name}</b><p class="sub" style="margin:3px 0 0">${boss.desc}</p></div></div></div>
+    <div class="card"><h2>出战词灵</h2><div class="team-preview">${team.map(id => { const s = spiritDef(id); return s ? `<span class="team-chip">${emojiImg(s.icon,'top3d')} ${s.name} Lv.${spiritLv(id)}</span>` : ''; }).join('')}</div>
       <div class="cta-row" style="margin-top:12px"><button class="cta" data-act="bt-team-open">调整编队并出发</button></div></div>
     ${battleMsg ? `<div class="tip" style="color:var(--red-d)">${battleMsg}</div>` : ''}
     </div></div>`;
@@ -1165,7 +1165,7 @@ function renderTeam() {
   screenEl.innerHTML = hubTop(title, 'bt-team-back') +
     `<p class="sub">选 3 只词灵。被动全程生效，主动技能消耗能量、每回合限用 1 次。</p>
     <div class="team-slots">${[0, 1, 2].map(i => { const id = pending.team[i], s = id && spiritDef(id); return `<div class="team-slot ${s ? 'full' : ''}">${s ? s.icon + ' ' + s.name : '空位'}</div>`; }).join('')}</div>
-    <div class="card resonance-preview">${(() => { const p = resonanceProfile(pending.team); return `<div class="resonance-preview-head"><span>${p.icon}</span><div><b>${p.name}</b><small>连续答对填满词律条后可释放，每场一次</small></div></div><p>${p.desc}</p>`; })()}</div>
+    <div class="card resonance-preview">${(() => { const p = resonanceProfile(pending.team); return `<div class="resonance-preview-head"><span>${emojiImg(p.icon,'top3d')}</span><div><b>${p.name}</b><small>连续答对填满词律条后可释放，每场一次</small></div></div><p>${p.desc}</p>`; })()}</div>
     <div class="spirit-grid">${cards}</div>
     ${battleMsg ? `<div class="tip" style="color:var(--red-d)">${battleMsg}</div>` : ''}
     <div class="overlay-foot"><div><button class="primary" data-act="bt-start" ${pending.team.length === 3 ? '' : 'disabled'}>${pending.team.length === 3 ? (pending.mode === 'review' ? '进入记忆回廊' : '出发远征') : '再选 ' + (3 - pending.team.length) + ' 只词灵'}</button></div></div>
@@ -1185,7 +1185,7 @@ function renderCodexPanel(m) {
   const schools = RELIC_SCHOOLS.map(s => {
     const list = RELICS.filter(r => r.school === s.id);
     const got = list.filter(r => m.seenRelics[r.id]).length;
-    return `<div class="codex-school"><div class="codex-school-head"><span>${s.icon}</span><b>${s.name}</b>
+    return `<div class="codex-school"><div class="codex-school-head"><span>${emojiImg(s.icon,'top3d')}</span><b>${s.name}</b>
       <small>${got}/${list.length} · 2件：${s.two} · 4件：${s.four}</small></div>
       <div class="codex-grid">${list.map(r => codexRelicCard(r, !!m.seenRelics[r.id])).join('')}</div></div>`;
   }).join('');
@@ -1249,7 +1249,7 @@ function renderCamp() {
     .map(t => `<button class="camp-tab ${tab === t[0] ? 'on' : ''}" data-act="bt-camp-tab" data-tab="${t[0]}">${t[1]} ${t[2]}</button>`).join('');
   const ups = UPGRADES.map(u => {
     const lv = m.upgrades[u.id] || 0, max = lv >= u.max, cost = max ? 0 : u.cost[lv];
-    return `<div class="upgrade-card"><div class="up-head"><span>${u.icon}</span><b>${u.name}</b><small>Lv.${lv}/${u.max}</small></div>
+    return `<div class="upgrade-card"><div class="up-head"><span>${emojiImg(u.icon,'top3d')}</span><b>${u.name}</b><small>Lv.${lv}/${u.max}</small></div>
       <p class="sub" style="margin:4px 0 8px">${u.desc}</p><div class="up-bar"><i style="width:${lv / u.max * 100}%"></i></div>
       <button class="mini" data-act="bt-upgrade" data-id="${u.id}" ${max || m.stardust < cost ? 'disabled' : ''}>${max ? '已满级' : '🌟 ' + cost}</button></div>`;
   }).join('');
@@ -1269,8 +1269,8 @@ function renderCamp() {
   else if (tab === 'history') panel = renderHistoryPanel(m);
   else panel = `<p class="sub">星尘是永久货币。营地强化对所有远征生效；词灵等级来自远征中的活跃表现。</p>
     <div class="camp-stats"><div><b>🌟 ${m.stardust}</b><span>星尘</span></div><div><b>${clearedChapters()}/${bankUnits().length}</b><span>通关章节</span></div><div><b>${m.runs}</b><span>远征次数</span></div></div>
-    <h2>🏛️ 永久强化</h2><div class="upgrade-grid">${ups}</div>
-    <h2>🐾 词灵养成</h2><div class="spirit-list">${spirits}</div>`;
+    <h2>${emojiImg('🏛️','h3d')} 永久强化</h2><div class="upgrade-grid">${ups}</div>
+    <h2>${emojiImg('🐾','h3d')} 词灵养成</h2><div class="spirit-list">${spirits}</div>`;
   screenEl.innerHTML = hubTop('星火营地', 'bt-camp-back') +
     `<div class="camp-tabs">${tabs}</div>${panel}
     ${battleMsg ? `<div class="tip" style="color:var(--red-d)">${battleMsg}</div>` : ''}
@@ -1300,13 +1300,13 @@ function hudBar() {
 }
 function relicBar() {
   if (!run.relics.length) return '<div class="relic-bar"><span class="relic-empty">还没有遗物</span></div>';
-  return `<div class="relic-bar">${run.relics.map(id => { const r = RELICS.find(x => x.id === id); return r ? `<span class="relic-chip r${r.rarity}" title="${esc(r.name)}：${esc(r.desc)}">${r.icon}</span>` : ''; }).join('')}</div>`;
+  return `<div class="relic-bar">${run.relics.map(id => { const r = RELICS.find(x => x.id === id); return r ? `<span class="relic-chip r${r.rarity}" title="${esc(r.name)}：${esc(r.desc)}">${emojiImg(r.icon,'top3d')}</span>` : ''; }).join('')}</div>`;
 }
 function schoolBar() {
   if (!run || !run.relics || !run.relics.length) return '';
   const schools = activeRelicSchools(run.relics).filter(s => s.count);
   if (!schools.length) return '';
-  return `<div class="school-strip">${schools.map(s => `<span class="school-chip ${s.four ? 'four' : s.two ? 'two' : ''}" title="${s.name} · 2件：${s.two ? '已激活 ' : ''}${s.two ? '' : ''}${s.id === 'blade' ? '伤害 +8%' : s.id === 'guard' ? '开战 +8 护盾' : s.id === 'arcane' ? '技能耗能 -1' : '金币 +25%'}；4件：${s.id === 'blade' ? '连击伤害再 +20%' : s.id === 'guard' ? '答对额外 +3 护盾' : s.id === 'arcane' ? '最大能量 +1' : '星尘 +25%'}">${s.icon}${s.name} ${s.count}/4</span>`).join('')}</div>`;
+  return `<div class="school-strip">${schools.map(s => `<span class="school-chip ${s.four ? 'four' : s.two ? 'two' : ''}" title="${s.name} · 2件：${s.two ? '已激活 ' : ''}${s.two ? '' : ''}${s.id === 'blade' ? '伤害 +8%' : s.id === 'guard' ? '开战 +8 护盾' : s.id === 'arcane' ? '技能耗能 -1' : '金币 +25%'}；4件：${s.id === 'blade' ? '连击伤害再 +20%' : s.id === 'guard' ? '答对额外 +3 护盾' : s.id === 'arcane' ? '最大能量 +1' : '星尘 +25%'}">${emojiImg(s.icon,'top3d')}${s.name} ${s.count}/4</span>`).join('')}</div>`;
 }
 function questionBody(q) {
   const label = { 'choice-zh': '英译中', 'choice-en': '中译英', listen: '听音辨词', spell: '拼写', blank: '例句填空', image: '图片猜词', unscramble: '连词成句' }[q.type] || '';
@@ -1334,7 +1334,7 @@ function skillRow() {
     const cd = run.spiritCd[id] || 0;
     const cost = spiritSkillCost(id);
     const dis = cd > 0 || run.energy < cost || run.answered || run.skillUsedThisTurn;
-    return `<button class="skill-btn ${dis ? 'off' : ''}" data-act="bt-skill" data-i="${i}" ${dis ? 'disabled' : ''} title="${esc(s.skillText)}"><span class="skill-ico">${s.icon}</span><b>${s.skill.name}</b><small>${cost}⚡${cd ? ' · 冷却' + cd : ''}${cost < s.skill.cost ? ' · 秘诵' : ''}</small></button>`;
+    return `<button class="skill-btn ${dis ? 'off' : ''}" data-act="bt-skill" data-i="${i}" ${dis ? 'disabled' : ''} title="${esc(s.skillText)}"><span class="skill-ico">${emojiImg(s.icon,'top3d')}</span><b>${s.skill.name}</b><small>${cost}⚡${cd ? ' · 冷却' + cd : ''}${cost < s.skill.cost ? ' · 秘诵' : ''}</small></button>`;
   }).join('')}</div>`;
 }
 function resonanceRow() {
@@ -1376,7 +1376,7 @@ function renderMap() {
   const layers = run.map.map((nodes, li) => {
     const state = li < run.layer ? 'done' : li === run.layer ? 'current' : 'future';
     return `<div class="map-layer ${state}"><div class="map-layer-label">第 ${li + 1} 层${li === run.map.length - 1 ? ' · Boss' : ''}</div>
-      <div class="map-node-row">${nodes.map((n, ni) => `<button class="map-node ${n.type} ${li !== run.layer ? 'off' : ''}" data-act="bt-node" data-i="${ni}" ${li !== run.layer ? 'disabled' : ''}><span class="map-node-ico">${n.icon}</span><b>${n.name}</b><small>${n.desc}</small>${li < run.layer ? '<span class="map-done">✓</span>' : ''}</button>`).join('')}</div></div>`;
+      <div class="map-node-row">${nodes.map((n, ni) => `<button class="map-node ${n.type} ${li !== run.layer ? 'off' : ''}" data-act="bt-node" data-i="${ni}" ${li !== run.layer ? 'disabled' : ''}><span class="map-node-ico">${emojiImg(n.icon,'top3d')}</span><b>${n.name}</b><small>${n.desc}</small>${li < run.layer ? '<span class="map-done">✓</span>' : ''}</button>`).join('')}</div></div>`;
   }).join('');
   screenEl.innerHTML = hubTop(run.mode === 'review' ? '记忆回廊' : (run.chapter ? run.chapter.title : '远征'), 'bt-abandon') +
     `${hudBar()}${relicBar()}${schoolBar()}<div class="map-wrap">${layers}</div>
@@ -1395,7 +1395,7 @@ function renderReward() {
   const cards = run.rewardOptions.map(id => {
     const r = RELICS.find(x => x.id === id); if (!r) return '';
     const school = schoolDef(r.school);
-    return `<button class="reward-card r${r.rarity}" data-act="bt-relic" data-id="${id}"><div class="reward-ico">${r.icon}</div><div class="reward-name">${r.name}</div><div class="reward-rarity">${school ? school.icon + ' ' + school.name + ' · ' : ''}${['普通', '稀有', '史诗'][r.rarity - 1]}</div><div class="reward-desc">${r.desc}</div></button>`;
+    return `<button class="reward-card r${r.rarity}" data-act="bt-relic" data-id="${id}"><div class="reward-ico">${emojiImg(r.icon,'top3d')}</div><div class="reward-name">${r.name}</div><div class="reward-rarity">${school ? school.icon + ' ' + school.name + ' · ' : ''}${['普通', '稀有', '史诗'][r.rarity - 1]}</div><div class="reward-desc">${r.desc}</div></button>`;
   }).join('');
   screenEl.innerHTML = hubTop('战利品 · 三选一', 'bt-skip', '← 放弃') +
     `<div class="reward-head"><div class="result-icon">${emojiImg(lootHead,'big3d')}</div><h1>${lootTitle}</h1><p class="sub">同流派达到 2 件激活套组，4 件进一步质变。遗物只在本局生效，但会永久记录进图鉴。</p></div>
@@ -1404,21 +1404,21 @@ function renderReward() {
       <button class="cta ghost" data-act="bt-skip">放弃，换 12💰</button></div></div></div>`;
 }
 function renderShop() {
-  const items = (run.shop || []).map((it, i) => `<div class="shop-item ${it.sold ? 'sold' : ''}"><div class="shop-ico">${it.icon}</div><div style="flex:1;min-width:0"><b>${it.name}</b><p class="sub" style="margin:2px 0 0">${it.desc}</p></div><button class="mini" data-act="bt-buy" data-i="${i}" ${it.sold || run.coins < it.price ? 'disabled' : ''}>${it.sold ? '已售出' : '💰' + it.price}</button></div>`).join('');
+  const items = (run.shop || []).map((it, i) => `<div class="shop-item ${it.sold ? 'sold' : ''}"><div class="shop-ico">${emojiImg(it.icon,'top3d')}</div><div style="flex:1;min-width:0"><b>${it.name}</b><p class="sub" style="margin:2px 0 0">${it.desc}</p></div><button class="mini" data-act="bt-buy" data-i="${i}" ${it.sold || run.coins < it.price ? 'disabled' : ''}>${it.sold ? '已售出' : '💰' + it.price}</button></div>`).join('');
   const rerollCost = 8 + (run.shopReroll || 0) * 4;
   screenEl.innerHTML = hubTop('商店', 'bt-quit') + `${hudBar()}<p class="sub">本局金币：💰${run.coins}。商品每次进入商店随机，刷新会越来越贵。</p><div class="card">${items}</div>
     <div class="cta-row"><button class="cta ghost" data-act="bt-shop-reroll" ${run.coins < rerollCost ? 'disabled' : ''}>刷新商品（💰${rerollCost}）</button></div>
     ${battleMsg ? `<div class="tip" style="color:var(--red-d)">${battleMsg}</div>` : ''}<div class="overlay-foot"><div><button class="primary" data-act="bt-leave-shop">继续前进 →</button></div></div></div></div>`;
 }
 function renderRest() {
-  const train = run.trainPick ? `<div class="card"><h2>选择强化的词灵</h2><div class="cta-row">${run.team.map(id => { const s = spiritDef(id); return s ? `<button class="cta ghost" data-act="bt-train" data-id="${id}">${s.icon} ${s.name} → 灵阶+1</button>` : ''; }).join('')}</div></div>` : '';
+  const train = run.trainPick ? `<div class="card"><h2>选择强化的词灵</h2><div class="cta-row">${run.team.map(id => { const s = spiritDef(id); return s ? `<button class="cta ghost" data-act="bt-train" data-id="${id}">${emojiImg(s.icon,'top3d')} ${s.name} → 灵阶+1</button>` : ''; }).join('')}</div></div>` : '';
   screenEl.innerHTML = hubTop('篝火', 'bt-quit') + `${hudBar()}<div class="card rest-card"><div class="result-icon">🔥</div><h1>短暂的休整</h1><p class="sub">火焰噼啪作响。你可以恢复生命，也可以让一只词灵变得更强。</p>
     <div class="cta-row"><button class="cta" data-act="bt-rest-heal">休息：回复 35 生命</button></div><div class="cta-row" style="margin-top:8px"><button class="cta ghost" data-act="bt-rest-train" ${run.trainPick ? 'disabled' : ''}>修行：词灵灵阶 +1</button></div></div>${train}
     <div class="overlay-foot"><div><button class="primary" data-act="bt-leave-rest">离开篝火</button></div></div></div></div>`;
 }
 function renderEvent() {
   const ev = EVENTS.find(e => e.id === run.event) || EVENTS[0];
-  screenEl.innerHTML = hubTop('事件', 'bt-quit') + `${hudBar()}<div class="card event-card"><div class="result-icon">${ev.icon}</div><h1>${ev.title}</h1><p class="sub" style="font-size:14px">${ev.text}</p><div class="cta-col">${ev.options.map((o, i) => `<button class="cta ghost" data-act="bt-event" data-i="${i}">${o.label}</button>`).join('')}</div></div></div></div>`;
+  screenEl.innerHTML = hubTop('事件', 'bt-quit') + `${hudBar()}<div class="card event-card"><div class="result-icon">${emojiImg(ev.icon,'top3d')}</div><h1>${ev.title}</h1><p class="sub" style="font-size:14px">${ev.text}</p><div class="cta-col">${ev.options.map((o, i) => `<button class="cta ghost" data-act="bt-event" data-i="${i}">${o.label}</button>`).join('')}</div></div></div></div>`;
 }
 function renderRunResult() {
   const r = run.result; if (!r) { overlay = 'expedition'; renderExpedition(); return; }
@@ -1433,9 +1433,9 @@ function renderRunResult() {
   const rewards = [`<span class="reward">🌟 +${r.dust} 星尘</span>`, `<span class="reward">💰 +${r.coins}</span>`];
   if (r.resonances) rewards.push(`<span class="reward">✨ 共鸣 ×${r.resonances}</span>`);
   r.newlyTasks.forEach(t => rewards.push(`<span class="reward">任务 ${t.name}</span>`));
-  r.newlyBadges.forEach(b => rewards.push(`<span class="reward">${b.icon} ${b.name}</span>`));
+  r.newlyBadges.forEach(b => rewards.push(`<span class="reward">${emojiImg(b.icon,'top3d')} ${b.name}</span>`));
   const schools = run ? activeRelicSchools(run.relics).filter(s => s.count >= 2) : [];
-  const schoolText = schools.length ? schools.map(s => `${s.icon}${s.name} ${s.count}/4`).join(' · ') : '本局未形成流派套组';
+  const schoolText = schools.length ? schools.map(s => `${emojiImg(s.icon,'top3d')}${s.name} ${s.count}/4`).join(' · ') : '本局未形成流派套组';
   const defaultHeadline = r.endless ? (r.won ? '登塔结束' : '止步第 ' + r.floor + ' 层') : r.review ? (r.won ? '记忆回廊完成！' : '记忆回廊中断') : (r.won ? '章节通关！' : '远征失败');
   screenEl.innerHTML = `<div class="overlay"><div class="overlay-top"><b style="font-size:13px">${r.endless ? '无尽词塔结算' : r.review ? '记忆回廊结算' : '远征结算'}</b><span></span></div>
     <div class="overlay-body"><div class="result"><div class="result-icon">${r.won ? '🎉' : '💪'}</div><h1>${runHeadline || defaultHeadline}</h1>

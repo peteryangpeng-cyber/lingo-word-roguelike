@@ -471,7 +471,12 @@ const EMOJI_IMG={
   '🛡️':'shield','🛡':'shield','📖':'book','👑':'crown','🧠':'brain',
   '🎁':'gift','🏆':'trophy','📜':'scroll','🌙':'moon','🗼':'tower',
   '🎮':'gamepad','💡':'bulb','👤':'user',
-  '🏠':'house','🧭':'compass'
+  '🏠':'house','🧭':'compass',
+  '🎲':'dice','🔊':'horn','⏳':'hourglass','🔨':'hammer','🩸':'blood',
+  '🐾':'paws','💪':'muscle','🧩':'puzzle','🛒':'cart','🧪':'flask',
+  '🌱':'sprout','💀':'skull','☠️':'skull','🗿':'statue','🪶':'feather',
+  '🎯':'target','📄':'paper','🎉':'party','🔒':'lock','💾':'save',
+  '🏛️':'temple','🏛':'temple','🐣':'pets3d/chick'
 };
 function emojiImg(e, cls){
   const k=String(e||'').trim();
@@ -719,7 +724,7 @@ function finishMatch(){
 const screenEl=document.getElementById('screen');
 const tabbarEl=document.getElementById('tabbar');
 /* 构建标识：用于一眼确认「当前打开的是哪个版本」，避免缓存旧版反复排查 */
-const APP_BUILD='v7.7 · 2026-12-01';
+const APP_BUILD='v7.8 · 2026-12-01';
 try{document.documentElement.setAttribute('data-build',APP_BUILD);}catch(_){}
 const TABS=[{id:'home',ico:'🏠',name:'学习'},{id:'games',ico:'🎮',name:'游戏'},
   {id:'words',ico:'📖',name:'词库'},{id:'achieve',ico:'🏆',name:'成就'},{id:'mine',ico:'👤',name:'我的'}];
@@ -841,7 +846,7 @@ function renderGames(){
         <b>无尽词塔</b><p>${best?'个人最高 '+best+' 层 · 敌人无限变强，检验你的构筑':'一局到底，敌人无限变强；每 2 层三选一遗物'}</p></div></div>
       <div class="cta-row"><button class="cta blue" data-act="endless">挑战无尽塔</button></div></div>
     ${reviewCard}
-    <h2 style="margin-top:18px">🎲 每日小游戏</h2>
+    <h2 style="margin-top:18px">${emojiImg('🎲','h3d')} 每日小游戏</h2>
     <div class="grid2">${cards}</div>
     <div class="card" style="margin-top:14px;background:linear-gradient(135deg,#fffdf0,#fff6e0)">
       <div class="hero-row"><div class="hero-icon">${emojiImg('🎁','hero3d')}</div><div class="hero-text">
@@ -955,7 +960,7 @@ function renderMine(){
     ${(()=>{
       if(typeof window.LingoReport!=='object')return '';
       const rp=window.LingoReport.list();
-      return `<div class="card"><h2>📄 学习报告 <span style="font-size:12px;color:var(--muted);font-weight:600">已保存 ${rp.length} 份</span></h2>
+      return `<div class="card"><h2>${emojiImg('📄','h3d')} 学习报告 <span style="font-size:12px;color:var(--muted);font-weight:600">已保存 ${rp.length} 份</span></h2>
         ${rp.length?rp.slice(0,8).map(r=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
           <span style="flex:1;min-width:0"><b style="font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.title||'报告')}</b>
           <small style="color:var(--muted)">${window.LingoReport.fmtTime(r.ts)} · 正确率 ${Math.round((r.score&&r.score.ratio)||0)}%</small></span>
@@ -974,7 +979,7 @@ function renderMine(){
       <button class="cta ghost" data-act="show-code">生成进度码</button>
       <button class="cta ghost" data-act="paste-code">粘贴进度码</button></div>
       <div class="cta-row" style="margin-top:8px">
-      <button class="cta ghost" data-act="toggle-sound">${state.sound?'🔊 音效已开':'🔇 音效已关'}</button>
+      <button class="cta ghost" data-act="toggle-sound">${state.sound?emojiImg('🔊','top3d')+' 音效已关':'🔇 音效已关'}</button>
       <button class="cta ghost" data-act="wipe">重置全部</button></div>
       <p class="sub" style="margin:10px 0 0">进度保存在本机浏览器；可用进度码跨设备迁移，无账号、无云端。</p>
       <p class="sub" style="margin:8px 0 0;text-align:center;opacity:.65;font-size:11px">${APP_BUILD}</p></div>`;
@@ -1075,9 +1080,9 @@ function renderResult(){
         <button class="cta gold" data-act="pet-nest">去孵化 →</button></div>`:''}
       ${freezeUsedNotice?`<div class="tip" style="color:var(--purple)">${freezeUsedNotice}</div>`:''}
       ${lastReport?`<div class="cta-row" style="margin-top:12px">
-        <button class="cta" data-act="report-preview">📄 查看报告</button>
+        <button class="cta" data-act="report-preview">${emojiImg('📄','top3d')} 查看报告</button>
         <button class="cta ghost" data-act="report-download">⬇️ 下载 PDF</button>
-        <button class="cta ghost" data-act="report-save">${window.LingoReport.get(lastReport.id)?'✓ 已保存':'💾 保存'}</button></div>`:''}
+        <button class="cta ghost" data-act="report-save">${window.LingoReport.get(lastReport.id)?'✓ 已保存':emojiImg('💾','top3d')+' 保存'}</button></div>`:''}
       <button class="primary" data-act="close">继续冒险</button>
       ${mode==='single'?`<div class="cta-row"><button class="cta ghost" data-act="single" data-en="${wordCardEn}">再练一次</button></div>`:''}
       <div class="note">真实掌握率 ${realMastery()}%（${masteredCount()}/${learnedCount()} 词）· 到期复习 ${dueWords().length} 词</div>
@@ -1094,7 +1099,7 @@ function renderWordCard(){
   const sents=sentencesFor(w.en);
   const sentHtml=sents.length?sents.map(x=>`<div style="margin-top:6px">
       <b>${esc(x.en)}</b><br><span style="color:var(--muted)">${esc(x.zh)}</span>
-      <button class="mini" data-act="speak-sentence" data-text="${esc(x.en)}" style="margin-left:6px">🔊 朗读例句</button></div>`).join(''):
+      <button class="mini" data-act="speak-sentence" data-text="${esc(x.en)}" style="margin-left:6px">${emojiImg('🔊','top3d')} 朗读例句</button></div>`).join(''):
     '<div style="margin-top:6px;color:var(--muted)">本课程句子中暂无包含该词的例句。</div>';
   screenEl.innerHTML=`<div class="overlay"><div class="overlay-top">
     <button class="back" data-act="close" style="border:none;background:none;font-weight:800;color:var(--muted);padding:8px 0;min-height:44px">← 返回</button>
@@ -1102,7 +1107,7 @@ function renderWordCard(){
     <div class="overlay-body"><div class="card" style="text-align:center">
       <div class="wordcard-emoji">${emojiImg(w.emoji,'wordcard3d')}</div><div class="wordcard-en">${w.en}</div>
       <div class="wordcard-zh">${w.zh}</div>
-      <button class="speak" data-act="speak-word" data-en="${w.en}">🔊 听发音</button>
+      <button class="speak" data-act="speak-word" data-en="${w.en}">${emojiImg('🔊','top3d')} 听发音</button>
       <div style="margin-top:12px"><span class="tag">${SN[s]}</span></div>
       <div class="tip" style="text-align:left"><b>记忆档案</b><br>${mem}</div>
       <div class="tip" style="text-align:left"><b>课程例句</b>${sentHtml}</div>
@@ -1127,7 +1132,7 @@ function renderPets(){
       <h2>孵化成功！</h2><div class="hatch-name">${esc(petJustHatched.name)}</div>
       <div class="hatch-rarity" style="color:${rar.color}">${rar.stars} ${rar.name}${petJustHatched.shiny?' · ✨闪光':''}</div>
       <p class="sub">${t.trait}。它已经住进你的小窝啦！</p>
-      <button class="cta gold" data-act="pet-hatch-done">收下啦 🎉</button></div>`;
+      <button class="cta gold" data-act="pet-hatch-done">收下啦 ${emojiImg('🎉','top3d')}</button></div>`;
   }else if(petHatching){
     const egg=eggs.filter(e=>e.id===petHatching)[0];
     if(!egg){petHatching=null;render();return;}
@@ -1140,7 +1145,7 @@ function renderPets(){
         <button class="cta ghost" data-act="pet-hatch-cancel">再等等</button></div></div>`;
   }else if(petTab==='pets'){
     if(!pets.length){
-      body=`<div class="card empty-pet"><div class="empty-ico">🐣</div><h2>小窝还是空的</h2>
+      body=`<div class="card empty-pet"><div class="empty-ico">${emojiImg('🐣','big3d')}</div><h2>小窝还是空的</h2>
         <p class="sub">去学习或玩游戏，每答对一道题就会掉一枚词灵蛋。攒够了来这里孵化！</p>
         <button class="cta gold" data-act="pet-back">去答题赚蛋 🥚</button></div>`;
     }else{
@@ -1246,13 +1251,13 @@ function renderHelp(){
         <li><b>词律共鸣</b>：连续答对攒满 100，可释放一次大招；效果由 3 只词灵的组合决定。</li>
         <li><b>敌人意图</b>：每回合公开下一步动作；看到蓄力就准备防御，看到诅咒就尽量别错。</li>
       </ul></div>
-      <div class="card"><h2>🧩 构筑与长期目标</h2><ul class="help-list">
+      <div class="card"><h2>${emojiImg('🧩','h3d')} 构筑与长期目标</h2><ul class="help-list">
         <li><b>遗物</b>：25 件分 4 大流派；同派 2 件/4 件有套组效果，奖励会偏向你已有的流派。</li>
         <li><b>章节</b>：18 章 × 3 词境；普通通关解锁困难，困难通关解锁噩梦。</li>
         <li><b>星火委托</b>：长期目标（通关、收集、共鸣、四件套、登塔），在营地里领取星尘。</li>
         <li><b>记忆回廊</b>：用到期词和错词打一场短远征，专门把复习变成战斗。</li>
       </ul></div>
-      <div class="card"><h2>💾 数据与续玩</h2><ul class="help-list">
+      <div class="card"><h2>${emojiImg('💾','h3d')} 数据与续玩</h2><ul class="help-list">
         <li>进度保存在本机浏览器；远征进行中会自动保存，可在首页/游戏中心继续。</li>
         <li>「我的 → 生成进度码」可跨设备迁移学习与元进度；局内续玩只保留在本机。</li>
         <li>单文件版和开发版都支持离线，不需要账号或网络。</li>
