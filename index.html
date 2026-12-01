@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="lingo-build" content="v7.3-20261201">
+<meta name="lingo-build" content="v7.4-20261201">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -58,7 +58,8 @@ button:disabled{cursor:not-allowed}
   padding:11px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:20}
 .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
   background:linear-gradient(90deg,var(--green),var(--blue),var(--purple));opacity:.5}
-.brand{font-weight:900;font-size:17px;color:var(--green-d);margin-right:auto;line-height:1.15;letter-spacing:-.4px}
+.brand{font-weight:900;font-size:17px;color:var(--green-d);margin-right:auto;line-height:1.15;letter-spacing:-.4px;display:flex;align-items:center;gap:6px}
+.brand-owl{width:32px;height:32px;border-radius:10px;object-fit:cover;flex:none}
 .brand small{display:block;font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.2px}
 .badge{display:flex;align-items:center;gap:4px;font-weight:800;font-size:12px;padding:6px 10px;
   border-radius:99px;border:1px solid var(--line);background:#fff;white-space:nowrap;
@@ -863,7 +864,7 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
 </script>
 <div id="app">
   <div class="topbar">
-    <div class="brand">🦉 Lingo 英语冒险<small>每天玩一会，单词记得住</small></div>
+    <div class="brand"><img class="brand-owl" src="pets3d/owl.png" alt="🦉">Lingo 英语冒险<small>每天玩一会，单词记得住</small></div>
     <div class="badge xp" id="bXp">⚡0</div>
     <div class="badge coin" id="bCoin">💰0</div>
     <div class="badge lv" id="bLv">Lv.1</div>
@@ -873,15 +874,15 @@ textarea.spell-input{resize:vertical;font-weight:600;font-size:14px}
   <main id="screen"></main>
   <nav class="tabbar"><div class="tabbar-inner" id="tabbar"></div></nav>
 </div>
-<script src="emoji.js?v=20261201c"></script>
-<script src="data.js?v=20261201c"></script>
-<script src="memes.js?v=20261201c"></script>
-<script src="bgm.js?v=20261201c"></script>
-<script src="onboarding.js?v=20261201c"></script>
-<script src="report.js?v=20261201c"></script>
-<script src="pets.js?v=20261201c"></script>
-<script src="app.js?v=20261201c"></script>
-<script src="battle.js?v=20261201c"></script>
+<script src="emoji.js?v=20261201d"></script>
+<script src="data.js?v=20261201d"></script>
+<script src="memes.js?v=20261201d"></script>
+<script src="bgm.js?v=20261201d"></script>
+<script src="onboarding.js?v=20261201d"></script>
+<script src="report.js?v=20261201d"></script>
+<script src="pets.js?v=20261201d"></script>
+<script src="app.js?v=20261201d"></script>
+<script src="battle.js?v=20261201d"></script>
 <script>
 /* PWA Service Worker 注册（开发版：直接走 /sw.js；独立版由 _build_standalone_pwa.py 改写） */
 if ('serviceWorker' in navigator) {
