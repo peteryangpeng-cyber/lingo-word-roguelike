@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'lingo-v24';
+const CACHE_NAME = 'lingo-v25';
 
 const CORE_ASSETS = [
   './',
